@@ -225,7 +225,7 @@ php artisan test
 
 ---
 
-## Tim Pengembang (Kelompok 4)
+## Tim Pengembang (Kelompok 15)
 - **Anggota 1** — Backend & Database
 - **Anggota 2** — Frontend & Integrasi
 - **Anggota 3** — QA & Pengembangan
