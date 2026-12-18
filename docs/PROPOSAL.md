@@ -3,9 +3,9 @@
 **Judul Project:** Helpdesk Tiket Layanan — Kelompok 15  
 **Mata Kuliah:** Pemrograman Berbasis Kerangka Kerja (PBKK) — Informatika, Fakultas Teknik, Universitas Bengkulu  
 **Anggota / NPM:**
-1. `[Nama Anggota 1 / NPM]` — Backend & Data *(Arsitektur, basis data, logika bisnis, kontrol akses)*
-2. `[Nama Anggota 2 / NPM]` — Frontend & Integrasi *(Antarmuka, alur pengguna, integrasi, validasi)*
-3. `[Nama Anggota 3 / NPM]` — QA & Pengembangan *(Pengujian otomatis, fitur tambahan, uji pengguna, dokumentasi)*
+1. `Atikah Putri Utami / G1A024027` — Kelompok 15
+2. `Aulia Afdhal Hafidzah / G1A024029` — Kelompok 15
+3. `Ali Akbar Bermano / G1A024041` — Kelompok 15
 
 ---
 
