@@ -176,8 +176,8 @@ erDiagram
 ### Langkah Instalasi
 ```bash
 # 1. Clone repository & masuk ke direktori proyek
-git clone https://github.com/tikakukeko/PROJECT_AKHIR_PEMROGRAMAN_BERBASIS_KERANGKA_KERJA_KELOMPOK_4.git
-cd PROJECT_AKHIR_PEMROGRAMAN_BERBASIS_KERANGKA_KERJA_KELOMPOK_4
+git clone https://github.com/tikakukeko/PROJECT_AKHIR_PBKK_KELOMPOK_15.git
+cd PROJECT_AKHIR_PBKK_KELOMPOK_15
 
 # 2. Pasang dependensi PHP
 composer install
