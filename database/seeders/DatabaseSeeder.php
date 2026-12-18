@@ -102,23 +102,24 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
-        // 1. Tiket Lapor (Open) — Critical & sudah melewati SLA untuk demonstrasi eskalasi otomatis
+        // 1. Tiket Ditanggapi — High (3x2) pada SIAKAD (SLA default 4j -> 0.5x = 2j), sudah lewat 4j agar demo eskalasi menaikkan prioritas ke Critical!
+        $catSiakad = $categories['Sistem Informasi Akademik'];
         $createdAt1 = now()->subHours(4);
-        $calc1 = $calculator->calculate(3, 3, $createdAt1);
+        $calc1 = $calculator->calculate(3, 2, $createdAt1, $catSiakad->default_sla_hours);
         $ticket1 = Ticket::create([
             'ticket_code' => 'HD-'.now()->format('Y').'-0001',
             'reporter_id' => $pelapor1->id,
             'assignee_id' => $petugas1->id,
-            'category_id' => $categories['Sistem Informasi Akademik']->id,
+            'category_id' => $catSiakad->id,
             'title' => 'Portal SIAKAD tidak dapat diakses seluruh mahasiswa saat KRS',
             'description' => 'Halaman login menampilkan galat 503 sejak pukul 08.00 WIB sehingga proses pengisian KRS terhambat.',
             'impact' => 3,
-            'urgency' => 3,
+            'urgency' => 2,
             'priority_score' => $calc1['score'],
             'priority_level' => $calc1['level'],
             'status' => Ticket::STATUS_IN_PROGRESS,
             'sla_deadline_at' => $calc1['sla_deadline_at'], // sudah lewat 2 jam
-            'is_escalated' => false, // akan otomatis tereskalasi saat dashboard/command dijalankan
+            'is_escalated' => false, // akan otomatis tereskalasi & naik ke Critical saat scheduler/dashboard dijalankan
             'created_at' => $createdAt1,
             'updated_at' => $createdAt1,
         ]);
@@ -129,7 +130,7 @@ class DatabaseSeeder extends Seeder
             'action' => 'created',
             'old_value' => null,
             'new_value' => Ticket::STATUS_OPEN,
-            'note' => 'Tiket dibuat dengan prioritas CRITICAL (skor 9).',
+            'note' => sprintf('Tiket dibuat (ref. SLA %d jam). Prioritas HIGH (skor 6) → target SLA %d jam.', $catSiakad->default_sla_hours, $calc1['sla_hours']),
             'created_at' => $createdAt1,
         ]);
         TicketLog::create([
@@ -150,14 +151,15 @@ class DatabaseSeeder extends Seeder
             'updated_at' => $createdAt1->copy()->addMinutes(30),
         ]);
 
-        // 2. Tiket Lapor (Open) — Baru masuk, menunggu triase
+        // 2. Tiket Lapor (Open) — Baru masuk, menunggu triase (Jaringan ref. 8j x 0.5 = 4j)
+        $catJaringan = $categories['Jaringan & Internet'];
         $createdAt2 = now()->subMinutes(40);
-        $calc2 = $calculator->calculate(3, 2, $createdAt2);
+        $calc2 = $calculator->calculate(3, 2, $createdAt2, $catJaringan->default_sla_hours);
         $ticket2 = Ticket::create([
             'ticket_code' => 'HD-'.now()->format('Y').'-0002',
             'reporter_id' => $pelapor2->id,
             'assignee_id' => null,
-            'category_id' => $categories['Jaringan & Internet']->id,
+            'category_id' => $catJaringan->id,
             'title' => 'Akses Wi-Fi di Laboratorium Komputer 2 sering terputus',
             'description' => 'Koneksi nirkabel terputus setiap 10 menit pada saat praktikum pemrograman berlangsung.',
             'impact' => 3,
@@ -181,14 +183,15 @@ class DatabaseSeeder extends Seeder
             'created_at' => $createdAt2,
         ]);
 
-        // 3. Tiket Triase Prioritas — Menunggu penanganan petugas
+        // 3. Tiket Triase Prioritas — Menunggu penanganan petugas (Fasilitas ref. 24j x 1.0 = 24j)
+        $catFasilitas = $categories['Fasilitas & Perangkat Lab'];
         $createdAt3 = now()->subHours(2);
-        $calc3 = $calculator->calculate(2, 2, $createdAt3);
+        $calc3 = $calculator->calculate(2, 2, $createdAt3, $catFasilitas->default_sla_hours);
         $ticket3 = Ticket::create([
             'ticket_code' => 'HD-'.now()->format('Y').'-0003',
             'reporter_id' => $pelapor1->id,
             'assignee_id' => $petugas2->id,
-            'category_id' => $categories['Fasilitas & Perangkat Lab']->id,
+            'category_id' => $catFasilitas->id,
             'title' => 'Proyektor Ruang Kuliah B204 redup dan kabel HDMI longgar',
             'description' => 'Tampilan layar berkedip saat disambungkan ke laptop pengajar.',
             'impact' => 2,
@@ -221,14 +224,15 @@ class DatabaseSeeder extends Seeder
             'created_at' => $createdAt3->copy()->addMinutes(20),
         ]);
 
-        // 4. Tiket Selesai (Resolved) — Siap dikunci oleh koordinator
+        // 4. Tiket Selesai (Resolved) — Siap dikunci oleh koordinator (Admin ref. 48j x 1.5 = 72j)
+        $catAdmin = $categories['Administrasi & Surat Layanan'];
         $createdAt4 = now()->subHours(10);
-        $calc4 = $calculator->calculate(2, 1, $createdAt4);
+        $calc4 = $calculator->calculate(2, 1, $createdAt4, $catAdmin->default_sla_hours);
         $ticket4 = Ticket::create([
             'ticket_code' => 'HD-'.now()->format('Y').'-0004',
             'reporter_id' => $pelapor2->id,
             'assignee_id' => $petugas1->id,
-            'category_id' => $categories['Administrasi & Surat Layanan']->id,
+            'category_id' => $catAdmin->id,
             'title' => 'Permintaan reset akun email institusi simulasi',
             'description' => 'Tidak dapat menerima kode verifikasi karena kata sandi kedaluwarsa.',
             'impact' => 2,
@@ -256,12 +260,12 @@ class DatabaseSeeder extends Seeder
 
         // 5. Tiket Terkunci (Locked) — Bukti arsip akhir tidak dapat diubah
         $createdAt5 = now()->subDays(2);
-        $calc5 = $calculator->calculate(1, 1, $createdAt5);
+        $calc5 = $calculator->calculate(1, 1, $createdAt5, $catFasilitas->default_sla_hours);
         $ticket5 = Ticket::create([
             'ticket_code' => 'HD-'.now()->format('Y').'-0005',
             'reporter_id' => $pelapor1->id,
             'assignee_id' => $petugas2->id,
-            'category_id' => $categories['Fasilitas & Perangkat Lab']->id,
+            'category_id' => $catFasilitas->id,
             'title' => 'Penggantian mouse rusak pada PC nomor 12 Lab Dasar',
             'description' => 'Tombol klik kiri mouse tidak merespons saat digunakan.',
             'impact' => 1,

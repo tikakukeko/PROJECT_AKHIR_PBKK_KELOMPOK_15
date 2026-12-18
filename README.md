@@ -1,144 +1,194 @@
-# Helpdesk Tiket Layanan
+# Helpdesk Tiket Layanan — Kelompok 15
 
 ## Deskripsi
-**Helpdesk Tiket Layanan** merupakan aplikasi berbasis web yang dikembangkan untuk mempermudah proses pelaporan dan penanganan pengaduan layanan secara digital. Aplikasi ini memungkinkan pengguna membuat tiket laporan, petugas menangani laporan, serta koordinator memantau proses penyelesaian berdasarkan tingkat prioritas otomatis dan *Service Level Agreement* (SLA).
+**Helpdesk Tiket Layanan** merupakan aplikasi berbasis web yang dikembangkan untuk mempermudah proses pelaporan dan penanganan pengaduan layanan secara digital. Aplikasi ini memungkinkan pengguna membuat tiket laporan, petugas menangani laporan, serta koordinator memantau proses penyelesaian berdasarkan **perhitungan prioritas otomatis berbasis kategori & matriks Dampak × Urgensi** serta **eskalasi otomatis Service Level Agreement (SLA)**.
 
-Proyek ini dikembangkan sebagai **Project Akhir** mata kuliah **Pemrograman Berbasis Kerangka Kerja (PBKK)**, Program Studi Informatika, Fakultas Teknik, Universitas Bengkulu (Kelompok 4).
-
----
-
-## Tujuan
-- Mendigitalisasi proses pelaporan dan pengaduan layanan agar terdata rapi dan mudah dilacak.
-- Mempermudah pengelolaan, triase, dan pemantauan status tiket secara transparan.
-- Membantu petugas dan koordinator menentukan prioritas penanganan secara objektif berbasis matriks **Dampak × Urgensi**.
-- Memantau batas waktu penyelesaian melalui **SLA** dan mendeteksi keterlambatan lewat **eskalasi otomatis**.
-- Menjaga integritas riwayat penanganan hingga tahap arsip terkunci (`Terkunci`).
+Proyek ini dikembangkan sebagai **Project Akhir** mata kuliah **Pemrograman Berbasis Kerangka Kerja (PBKK)**, Program Studi Informatika, Fakultas Teknik, Universitas Bengkulu (**Kelompok 15**).
 
 ---
 
-## Fitur Utama
-- **Autentikasi & Otorisasi Sisi Server (RBAC):** Registrasi pelapor, login/logout, *middleware* peran (`role`), dan *Laravel Policies* (`TicketPolicy`, `CategoryPolicy`).
-- **Pengajuan & Pengelolaan Tiket (CRUD):** Pelapor membuat tiket, mengubah/menghapus tiket selama masih berstatus `Lapor`, serta memfilter/mencari daftar tiket.
-- **Pengelolaan Kategori Layanan (CRUD):** Koordinator mengelola kategori layanan dan referensi SLA default.
-- **Penentuan Skor Prioritas Otomatis:** Perhitungan otomatis berbasis Dampak (1–3) × Urgensi (1–3) lengkap dengan *live preview* di formulir pembuatan tiket.
-- **Pemantauan & Eskalasi Otomatis SLA:** Deteksi tiket aktif yang melewati `sla_deadline_at` baik melalui *dashboard/list* maupun *Artisan command* `php artisan tickets:escalate-sla`.
-- **Tanggapan, Catatan Internal, & Riwayat Aktivitas:** Diskusi antara Pelapor, Petugas, dan Koordinator, catatan internal khusus tim teknis (tersembunyi dari Pelapor), serta *audit trail* lengkap (`ticket_logs`).
-- **Dashboard Pemantauan:** Ringkasan KPI status tiket, antrean prioritas tertinggi, dan peringatan tiket tereskalasi SLA.
+## Tim Pengembang (Kelompok 15)
+
+| No | Nama Lengkap | NPM | Peran Utama | Tanggung Jawab |
+| :-: | :--- | :--- | :--- | :--- |
+| 1 | `[Isi Nama Anggota 1]` | `[Isi NPM 1]` | **Backend & Data** | Arsitektur MVC/Service/Policy, basis data & migrasi, logika SLA/eskalasi, kontrol akses sisi server |
+| 2 | `[Isi Nama Anggota 2]` | `[Isi NPM 2]` | **Frontend & Integrasi** | Antarmuka Bento SaaS + Bootstrap 5 (*Light/Dark*, responsif), integrasi alur & validasi form |
+| 3 | `[Isi Nama Anggota 3]` | `[Isi NPM 3]` | **QA & Pengembangan** | Pengujian otomatis (PHPUnit), pengujian E2E & pengguna, evaluasi efektivitas, dan dokumentasi |
 
 ---
 
-## Jenis Pengguna & Hak Akses (RBAC)
+## Tujuan & Fitur Utama
+- **Autentikasi & Otorisasi Sisi Server (RBAC):** Registrasi khusus *Pelapor* (anti *role spoofing*), login/logout, *middleware* peran (`role`), dan *Laravel Policies* (`TicketPolicy`, `CategoryPolicy`).
+- **CRUD Tiket & Kategori Layanan:** Pengelolaan kategori layanan beserta `default_sla_hours` oleh Koordinator, serta pembuatan/ubah/hapus tiket oleh Pelapor selama berstatus `Lapor`.
+- **Perhitungan Skor Prioritas & SLA Berbasis Kategori (`PriorityCalculatorService`):** Menggabungkan `default_sla_hours` kategori dengan faktor prioritas dari matriks **Dampak (1–3) × Urgensi (1–3)**, lengkap dengan *live preview* rumus pada formulir tiket.
+- **Eskalasi Otomatis SLA & Kenaikan Prioritas (`SlaEscalationService` + Laravel Scheduler 5 Menit):** Mendeteksi tiket aktif yang melewati `sla_deadline_at`, menandai `is_escalated = true`, **menaikkan tingkat prioritas otomatis 1 level** (hingga `Critical`), dan mencatat log audit otomatis tanpa menyentuh tiket `Selesai`/`Terkunci`.
+- **Alur State Machine Terkendali:** `Lapor → Triase Prioritas → Ditanggapi → Selesai → Terkunci` dengan proteksi sisi server (`HTTP 403`) saat tiket sudah `Terkunci`.
+- **Tanggapan, Catatan Internal, & Audit Trail:** Diskusi transparan antara Pelapor & Petugas, catatan internal tersembunyi dari Pelapor, dan riwayat aktivitas lengkap (`ticket_logs`).
+- **Antarmuka Modern Responsif (*Light / Dark Mode*):** Tata letak *Full-Viewport Bento SaaS* dengan *navbar* atas dan *sidebar* ikon melengkung `position: fixed`, ramah desktop maupun HP (`390×844`).
 
-| Peran | Hak Akses & Tanggung Jawab |
+---
+
+## Jenis Pengguna & Matriks Hak Akses (RBAC)
+
+| Peran | Hak Akses & Batasan Sisi Server |
 | :--- | :--- |
-| **Pelapor** | Membuat tiket laporan, mengubah/menghapus tiket selama status masih `Lapor`, memantau progres & SLA tiket milik sendiri, serta mengirim balasan klarifikasi selama belum `Terkunci`. |
-| **Petugas** | Melihat tiket yang ditugaskan (dan antrean belum ditugaskan), mulai menangani tiket (`Ditanggapi`), mengirim tanggapan/catatan internal, dan menandai tiket `Selesai` beserta ringkasan solusi. |
-| **Koordinator** | Mengelola CRUD Kategori Layanan, melakukan `Triase Prioritas` & penugasan petugas, memantau seluruh tiket dan eskalasi SLA, menjalankan pengecekan eskalasi manual, serta mengunci tiket selesai (`Terkunci`). |
+| **Pelapor** | Membuat tiket, mengubah/menghapus tiket **milik sendiri** selama berstatus `Lapor`, melihat tanggapan publik (catatan internal disembunyikan), dan membalas selama tiket belum `Terkunci`. Ditolak (`403`) saat mengakses tiket pelapor lain atau menu Kategori. |
+| **Petugas** | Melihat & menangani tiket yang **ditugaskan kepadanya** (serta antrean belum ditugaskan), mengirim tanggapan publik/catatan internal, dan menandai tiket `Selesai` beserta solusi. Ditolak (`403`) saat menangani tiket milik petugas lain, melakukan triase, atau mengunci tiket. |
+| **Koordinator** | Mengelola CRUD Kategori Layanan & `default_sla_hours`, melakukan `Triase Prioritas` & penugasan petugas, memantau seluruh tiket/eskalasi SLA, memicu pemeriksaan SLA manual, serta mengunci tiket `Selesai` menjadi `Terkunci`. |
 
 ---
 
-## Alur Sistem (*State Machine*)
+## Kontribusi Orisinal (Di Luar CRUD Standar)
 
-```text
-Lapor (open) → Triase Prioritas (triaged) → Ditanggapi (in_progress) → Selesai (resolved) → Terkunci (locked)
-```
+### 1. Rumus SLA Terpadu: Kategori × Matriks Prioritas (`PriorityCalculatorService`)
+Setiap kategori memiliki `default_sla_hours` sebagai dasar waktu penanganan (misal: *Sistem Informasi Akademik* = `4 jam`, *Jaringan & Internet* = `8 jam`, *Fasilitas Lab* = `24 jam`, *Administrasi* = `48 jam`). Skor prioritas `Dampak (1–3) × Urgensi (1–3)` kemudian menerapkan faktor pengali pada `default_sla_hours` (minimal `1 jam`, dibulatkan ke atas):
 
-1. **Lapor (`open`):** Pelapor mengajukan tiket; sistem otomatis menghitung skor prioritas dan batas waktu SLA.
-2. **Triase Prioritas (`triaged`):** Koordinator memverifikasi kategori/dampak/urgensi (dapat menyesuaikan bila perlu) dan menugaskan Petugas.
-3. **Ditanggapi (`in_progress`):** Petugas menangani laporan dan berdiskusi dengan Pelapor (atau otomatis berpindah saat tanggapan pertama petugas dikirim).
-4. **Selesai (`resolved`):** Petugas menyelesaikan laporan dengan wajib mengisi ringkasan solusi; perhitungan keterlambatan SLA berhenti.
-5. **Terkunci (`locked`):** Koordinator mengunci tiket sebagai arsip final. Segala permintaan ubah/balas pada tiket `Terkunci` ditolak di sisi server (`HTTP 403`).
+| Skor (`Dampak × Urgensi`) | Tingkat Prioritas | Faktor Pengali SLA Kategori | Contoh (Kategori 8 jam) |
+| :---: | :--- | :---: | :---: |
+| `9` | **Critical** (Kritis) | `0.25 × default_sla_hours` | `2 Jam` |
+| `6` | **High** (Tinggi) | `0.50 × default_sla_hours` | `4 Jam` |
+| `3 – 4` | **Medium** (Sedang) | `1.00 × default_sla_hours` | `8 Jam` |
+| `1 – 2` | **Low** (Rendah) | `1.50 × default_sla_hours` | `12 Jam` |
 
----
-
-## Kontribusi & Inovasi (Di Luar CRUD Standar)
-
-### 1. Perhitungan Skor Prioritas Otomatis (`PriorityCalculatorService`)
-Skor dihitung deterministik dari input **Dampak (1–3)** × **Urgensi (1–3)**:
-
-| Skor (`Dampak × Urgensi`) | Level Prioritas | Batas Waktu SLA |
-| :---: | :--- | :---: |
-| `1 – 2` | **Low** (Rendah) | 72 Jam |
-| `3 – 4` | **Medium** (Sedang) | 24 Jam |
-| `6` | **High** (Tinggi) | 8 Jam |
-| `9` | **Critical** (Kritis) | 2 Jam |
-
-### 2. Eskalasi Otomatis Melewati Batas SLA (`SlaEscalationService`)
-- Tiket aktif (`open`, `triaged`, `in_progress`) yang melewati `sla_deadline_at` otomatis ditandai `is_escalated = true`, waktu eskalasi dicatat, dan sistem menulis log audit `escalated` di `ticket_logs`.
-- Berjalan otomatis saat *Dashboard* / *Daftar Tiket* diakses maupun secara terjadwal lewat perintah `php artisan tickets:escalate-sla`.
-- Tiket yang sudah `Selesai` atau `Terkunci` tidak akan pernah dieskalasi.
+### 2. Eskalasi Otomatis SLA + Kenaikan Prioritas (`SlaEscalationService` & Scheduler)
+- Terjadwal otomatis setiap **5 menit** (`*/5 * * * *`) melalui `routes/console.php` (`Schedule::command('tickets:escalate-sla')->everyFiveMinutes()->withoutOverlapping()`), didukung juga pengecekan otomatis saat *Dashboard* / *Daftar Tiket* dibuka.
+- Ketika tiket aktif (`open`, `triaged`, `in_progress`) melewati `sla_deadline_at`:
+  1. `is_escalated` menjadi `true` dan `escalated_at` tercatat.
+  2. **Prioritas otomatis naik 1 tingkat:** `Low → Medium (skor ≥ 3)`, `Medium → High (skor ≥ 6)`, `High → Critical (skor 9)`, dan `Critical` tetap `Critical`.
+  3. Sistem mencatat entri `escalated` otomatis di `ticket_logs` beserta prioritas lama dan baru.
+- Tiket berstatus `Selesai` (`resolved`) atau `Terkunci` (`locked`) **tidak pernah dieskalasi**.
 
 ---
 
-## Arsitektur Sistem & Basis Data
+## Arsitektur Sistem & ERD Aktual
 
-### Arsitektur MVC + Service & Policy Layer
-Aplikasi dibangun menggunakan **Laravel** dengan pemisahan tanggung jawab yang jelas agar mudah diuji dan dipelihara:
-
+### Diagram Arsitektur (MVC + Service & Policy Layer)
 ```mermaid
 flowchart LR
-    UI["Blade Views + Bootstrap 5"] --> RT["Routes + Role Middleware"]
+    UI["Blade Views + Bootstrap 5 (Full-Viewport Bento Light/Dark)"] --> RT["Routes + Role Middleware"]
     RT --> CT["Controllers + FormRequest Validation"]
-    CT --> PL["Authorization Policies (Ticket & Category)"]
-    CT --> SV["Business Services (Priority, SLA Escalation, Workflow)"]
+    CT --> PL["Authorization Policies (TicketPolicy & CategoryPolicy)"]
+    CT --> SV["Business Services (PriorityCalculator, SlaEscalation, TicketWorkflow)"]
+    SCH["Laravel Scheduler (*/5 menit) & Artisan CLI"] --> SV
     SV --> MD["Eloquent Models (5 Entitas)"]
     MD --> DB[("MySQL / SQLite")]
     CT --> UI
 ```
 
-### Entity Relationship Diagram (ERD)
-
+### Entity Relationship Diagram (ERD — Sesuai Skema Database Aktual)
 ```mermaid
 erDiagram
     USERS ||--o{ TICKETS : "melaporkan (reporter_id)"
     USERS ||--o{ TICKETS : "menangani (assignee_id)"
-    CATEGORIES ||--o{ TICKETS : "mengelompokkan"
-    TICKETS ||--o{ TICKET_RESPONSES : "memiliki"
-    USERS ||--o{ TICKET_RESPONSES : "mengirim"
-    TICKETS ||--o{ TICKET_LOGS : "mencatat riwayat"
-    USERS ||--o{ TICKET_LOGS : "aktor perubahan"
+    CATEGORIES ||--o{ TICKETS : "mengelompokkan (category_id)"
+    TICKETS ||--o{ TICKET_RESPONSES : "memiliki (ticket_id)"
+    USERS ||--o{ TICKET_RESPONSES : "mengirim (user_id)"
+    TICKETS ||--o{ TICKET_LOGS : "mencatat riwayat (ticket_id)"
+    USERS ||--o{ TICKET_LOGS : "aktor perubahan (actor_id)"
+
+    USERS {
+        bigint id PK
+        string name
+        string email UK
+        string role "pelapor | petugas | koordinator"
+        string password
+        timestamp email_verified_at
+        timestamps created_at_updated_at
+    }
+
+    CATEGORIES {
+        bigint id PK
+        string name UK
+        text description
+        int default_sla_hours "dasar SLA kategori"
+        boolean is_active
+        timestamps created_at_updated_at
+    }
+
+    TICKETS {
+        bigint id PK
+        string ticket_code UK
+        bigint reporter_id FK
+        bigint assignee_id FK "nullable"
+        bigint category_id FK
+        string title
+        text description
+        tinyint impact "1-3"
+        tinyint urgency "1-3"
+        tinyint priority_score "1-9"
+        string priority_level "low | medium | high | critical"
+        string status "open | triaged | in_progress | resolved | locked"
+        timestamp sla_deadline_at
+        boolean is_escalated
+        timestamp escalated_at "nullable"
+        timestamp resolved_at "nullable"
+        timestamp locked_at "nullable"
+        text resolution_note "nullable"
+        timestamps created_at_updated_at
+    }
+
+    TICKET_RESPONSES {
+        bigint id PK
+        bigint ticket_id FK
+        bigint user_id FK
+        text message
+        boolean is_internal_note
+        timestamps created_at_updated_at
+    }
+
+    TICKET_LOGS {
+        bigint id PK
+        bigint ticket_id FK
+        bigint actor_id FK "nullable"
+        string action
+        string old_value "nullable"
+        string new_value "nullable"
+        text note "nullable"
+        timestamp created_at
+    }
 ```
 
 ---
 
-## Teknologi yang Digunakan
-- **Backend Framework:** Laravel 13 (PHP ≥ 8.3)
-- **Database:** MySQL (mendukung SQLite untuk pengujian cepat)
-- **Frontend:** Blade Template Engine, HTML5, CSS3, JavaScript, Bootstrap 5.3 & Bootstrap Icons
-- **Pengujian Otomatis:** PHPUnit 12
+## Screenshot Aplikasi
+
+### 1. Dashboard Koordinator (Light Mode & Dark Mode — Full-Viewport & Fixed Navbar)
+![Dashboard Koordinator Light Mode](docs/screenshots/dashboard-koordinator-light.png)
+![Dashboard Koordinator Dark Mode](docs/screenshots/dashboard-koordinator-dark.png)
+
+### 2. Dashboard Petugas & Form Buat Tiket (Live Preview SLA Kategori × Prioritas)
+![Dashboard Petugas](docs/screenshots/dashboard-petugas.png)
+![Form Buat Tiket Live Preview SLA](docs/screenshots/form-buat-tiket-sla.png)
+
+### 3. Detail Tiket Terkunci (Stepper 5 Tahap + Audit Trail) & Tampilan Mobile Responsif
+![Detail Tiket Terkunci](docs/screenshots/detail-tiket-terkunci.png)
+![Tampilan Mobile Responsif](docs/screenshots/mobile-responsive.png)
 
 ---
 
-## Cara Menjalankan Proyek Secara Lokal
+## Panduan Instalasi & Menjalankan Secara Lokal
 
 ### Prasyarat
 - **PHP ≥ 8.3** (ekstensi `pdo_mysql`, `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`)
 - **Composer ≥ 2.x**
-- **MySQL Server** (Laragon, XAMPP, atau Docker MySQL)
+- **MySQL Server** (Docker MySQL / Laragon / XAMPP) atau SQLite
 
 ### Langkah Instalasi
+```bash
+# 1. Clone repository & masuk ke direktori proyek
+git clone https://github.com/tikakukeko/PROJECT_AKHIR_PEMROGRAMAN_BERBASIS_KERANGKA_KERJA_KELOMPOK_4.git
+cd PROJECT_AKHIR_PEMROGRAMAN_BERBASIS_KERANGKA_KERJA_KELOMPOK_4
 
-1. **Clone repository dan masuk ke direktori proyek:**
-   ```bash
-   git clone https://github.com/tikakukeko/PROJECT_AKHIR_PEMROGRAMAN_BERBASIS_KERANGKA_KERJA_KELOMPOK_4.git
-   cd PROJECT_AKHIR_PEMROGRAMAN_BERBASIS_KERANGKA_KERJA_KELOMPOK_4
-   ```
+# 2. Pasang dependensi PHP
+composer install
 
-2. **Install dependensi PHP:**
-   ```bash
-   composer install
-   ```
+# 3. Salin konfigurasi environment & buat APP_KEY (JANGAN commit file .env)
+cp .env.example .env
+php artisan key:generate
+```
 
-3. **Salin file konfigurasi environment dan buat `APP_KEY`:**
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
-   > **Keamanan:** Jangan pernah melakukan *commit* file `.env` yang berisi kata sandi/kredensial ke repository Git.
-
-4. **Konfigurasi Database pada `.env`:**
-   - **Menggunakan MySQL (disarankan — Laragon / XAMPP / Docker port `3306`):**
-     Buat database bernama `helpdesk_pbkk`, lalu sesuaikan `.env`:
+4. **Konfigurasi database di `.env`:**
+   - **MySQL (disarankan — port `3306`):** Buat database `helpdesk_pbkk`, lalu isi:
      ```env
      DB_CONNECTION=mysql
      DB_HOST=127.0.0.1
@@ -147,30 +197,31 @@ erDiagram
      DB_USERNAME=root
      DB_PASSWORD=kata_sandi_mysql_anda
      ```
-   - **Alternatif cepat menggunakan SQLite:**
-     Ubah `DB_CONNECTION=sqlite` (komentari baris `DB_HOST` s.d. `DB_PASSWORD`), lalu buat file kosong `database/database.sqlite`.
+   - **SQLite (alternatif lokal cepat):** Set `DB_CONNECTION=sqlite` dan buat file kosong `database/database.sqlite`.
 
-5. **Jalankan migrasi skema dan *seeder* data contoh sintetis:**
+5. **Jalankan migrasi & *seeder* data contoh sintetis:**
    ```bash
    php artisan migrate:fresh --seed
    ```
 
-6. **Jalankan server pengembangan lokal:**
+6. **Jalankan server aplikasi lokal:**
    ```bash
    php artisan serve
    ```
-   Buka browser dan akses **`http://127.0.0.1:8000`**.
+   Akses di browser pada **`http://127.0.0.1:8000`**.
 
-7. **Menjalankan pengecekan eskalasi SLA via CLI (opsional):**
+7. **Aktifkan Laravel Scheduler (pemeriksaan eskalasi SLA otomatis setiap 5 menit):**
+   Buka terminal kedua dan jalankan:
    ```bash
-   php artisan tickets:escalate-sla
+   php artisan schedule:work
    ```
+   *(Untuk memverifikasi jadwal terdaftar, jalankan `php artisan schedule:list`; untuk eksekusi satu kali manual jalankan `php artisan tickets:escalate-sla`.)*
 
 ---
 
 ## Akun Demo (Data Sintetis / Anonim)
 
-Seluruh data pada `DatabaseSeeder` bersifat sintetis/anonim (bukan data pribadi nyata). Kata sandi semua akun demo adalah **`password123`**:
+Seluruh akun dan tiket contoh pada `DatabaseSeeder` menggunakan data sintetis (kata sandi semua akun: **`password123`**):
 
 | Peran | Email | Password |
 | :--- | :--- | :--- |
@@ -182,53 +233,31 @@ Seluruh data pada `DatabaseSeeder` bersifat sintetis/anonim (bukan data pribadi 
 
 ---
 
-## Pengujian Otomatis
+## Pengujian Sistem (Otomatis & Manual E2E)
 
-Aplikasi dilengkapi pengujian otomatis (*Unit* & *Feature Tests*) yang berjalan pada SQLite *in-memory* (`phpunit.xml`) sehingga tidak mengganggu database lokal Anda.
-
-Jalankan pengujian dengan perintah:
+Jalankan seluruh suite pengujian otomatis (SQLite *in-memory* pada `phpunit.xml`):
 ```bash
 php artisan test
 ```
 
-### Ringkasan Skenario Uji Terverifikasi (**15 Tests, 79 Assertions — PASSED**)
-- **`PriorityCalculatorServiceTest`:** Verifikasi seluruh level prioritas (`Low`, `Medium`, `High`, `Critical`), perhitungan tenggat SLA, dan penolakan input di luar rentang `1–3`.
-- **`AuthAndRoleAccessTest`:** Registrasi terkunci ke peran `pelapor` (anti *role spoofing*), penolakan akses CRUD kategori bagi `pelapor` (`403`), isolasi tiket antar pelapor (`403`), dan CRUD kategori penuh oleh `koordinator`.
-- **`TicketWorkflowTest`:** Pembuatan tiket valid + skor/SLA otomatis, penolakan *input* tidak valid, alur penuh `Lapor → Triase → Ditanggapi → Selesai → Terkunci`, penolakan triase/lock oleh `petugas` (`403`), penolakan tanggapan pada tiket `Terkunci` (`403`), serta kerahasiaan catatan internal.
-- **`SlaEscalationTest`:** Uji batas waktu 1 menit sebelum & 1 menit sesudah `sla_deadline_at` via `SlaEscalationService` dan perintah `tickets:escalate-sla`, serta jaminan tiket `Selesai`/`Terkunci` tidak ikut tereskalasi.
+### Matriks Skenario & Hasil Pengujian (**19 Tests, 103 Assertions — PASSED**)
+
+| No | Skenario Pengujian | Metode | Hasil Diharapkan | Status |
+| :-: | :--- | :--- | :--- | :---: |
+| 1 | Login dengan akun benar | PHPUnit + Browser | Berhasil masuk & redirect ke `/dashboard` | ✅ LULUS |
+| 2 | Login dengan password salah | PHPUnit + Browser | Login ditolak, pesan error tampil, tetap *guest* | ✅ LULUS |
+| 3 | Pelapor membuat tiket valid | PHPUnit + Browser | Tiket tersimpan, skor & SLA dihitung dari `default_sla_hours` kategori × faktor prioritas | ✅ LULUS |
+| 4 | Input tiket tidak valid (judul kosong, dampak di luar 1–3) | PHPUnit | Gagal validasi, data tidak tersimpan | ✅ LULUS |
+| 5 | Pelapor mengakses/mengubah/menghapus tiket pelapor lain | PHPUnit | Akses ditolak sisi server (`HTTP 403`) | ✅ LULUS |
+| 6 | Koordinator melakukan triase & penugasan petugas | PHPUnit + Browser | Status menjadi `Triase Prioritas`, petugas tersimpan, SLA dihitung ulang jika kategori diubah | ✅ LULUS |
+| 7 | Petugas memberikan tanggapan & catatan internal | PHPUnit + Browser | Tanggapan tersimpan, status otomatis `Ditanggapi`, catatan internal tidak terlihat Pelapor | ✅ LULUS |
+| 8 | Petugas mencoba menangani tiket petugas lain / triase / lock | PHPUnit | Akses ditolak sisi server (`HTTP 403`) | ✅ LULUS |
+| 9 | Tiket aktif melewati batas SLA (Scheduler 5 menit & service) | PHPUnit + CLI | `is_escalated = true`, prioritas naik 1 tingkat (hingga `Critical`), log `escalated` dibuat; tiket `Selesai`/`Terkunci` tidak dieskalasi | ✅ LULUS |
+| 10 | Pelapor & Petugas memberi tanggapan pada tiket `Terkunci` | PHPUnit + Browser | Akses ditolak sisi server (`HTTP 403`), form balasan terkunci | ✅ LULUS |
 
 ---
 
-## Struktur Direktori Utama
-
-```text
-├── app/
-│   ├── Console/Commands/EscalateOverdueTickets.php
-│   ├── Http/
-│   │   ├── Controllers/ (Auth, Dashboard, Category, Ticket, TicketResponse)
-│   │   ├── Middleware/EnsureUserHasRole.php
-│   │   └── Requests/ (FormRequest Validations)
-│   ├── Models/ (User, Category, Ticket, TicketResponse, TicketLog)
-│   ├── Policies/ (TicketPolicy, CategoryPolicy)
-│   └── Services/ (PriorityCalculatorService, SlaEscalationService, TicketWorkflowService)
-├── database/
-│   ├── migrations/
-│   └── seeders/DatabaseSeeder.php
-├── docs/
-│   ├── PROPOSAL.md
-│   └── RANCANGAN_PROJECT.md
-├── resources/views/
-│   ├── auth/, categories/, errors/, layouts/, tickets/, dashboard.blade.php
-├── routes/ (web.php, console.php)
-└── tests/ (Unit & Feature Tests)
-```
-
----
-
-## Tim Pengembang (Kelompok 4)
-- **Anggota 1** — Backend & Database
-- **Anggota 2** — Frontend & Integrasi
-- **Anggota 3** — QA & Pengembangan
-
-**Mata Kuliah:** Pemrograman Berbasis Kerangka Kerja  
-**Program Studi:** Informatika — Fakultas Teknik, Universitas Bengkulu
+## Dokumen Pendukung Proyek
+- [Proposal 1 Halaman (Lampiran A)](docs/PROPOSAL.md)
+- [Rancangan Pengembangan & Arsitektur PBKK](docs/RANCANGAN_PROJECT.md)
+- [Template Uji Pengguna (≥ 2 Peserta), Efektivitas Before–After, Revisi, Logbook & Refleksi](docs/TEMPLATE_UJI_PENGGUNA_DAN_REVISI.md)

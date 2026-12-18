@@ -20,10 +20,10 @@
                 <div class="mb-3">
                     <label for="category_id" class="form-label small fw-semibold">Kategori Layanan</label>
                     <select id="category_id" name="category_id" class="form-select @error('category_id') is-invalid @enderror" required>
-                        <option value="">-- Pilih Kategori --</option>
+                        <option value="" data-sla="24">-- Pilih Kategori --</option>
                         @foreach($categories as $category)
-                            <option value="{{ $category->id }}" @selected((string) old('category_id') === (string) $category->id)>
-                                {{ $category->name }} (Ref. SLA {{ $category->default_sla_hours }} jam)
+                            <option value="{{ $category->id }}" data-sla="{{ $category->default_sla_hours }}" @selected((string) old('category_id') === (string) $category->id)>
+                                {{ $category->name }} (SLA Dasar {{ $category->default_sla_hours }} jam)
                             </option>
                         @endforeach
                     </select>
@@ -69,10 +69,11 @@
                     </div>
                 </div>
 
-                <div class="bento-dashed p-3 d-flex justify-content-between align-items-center mb-4" id="priorityPreview" style="border-radius: 18px;">
+                <div class="bento-dashed p-3 d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4" id="priorityPreview" style="border-radius: 18px;">
                     <div>
-                        <div class="small text-muted">Estimasi Prioritas Otomatis (Dampak × Urgensi)</div>
+                        <div class="small text-muted">Estimasi Prioritas & SLA Otomatis (Kategori × Dampak × Urgensi)</div>
                         <div class="fw-bold" id="previewLabel">Sedang (Medium) — Skor 4</div>
+                        <div class="text-muted" style="font-size: 0.74rem;" id="previewFormula">SLA Dasar 24 jam × Faktor 1.00 = 24 Jam</div>
                     </div>
                     <div class="text-end">
                         <div class="small text-muted mb-1">Target Batas SLA</div>
@@ -95,36 +96,45 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    const categoryEl = document.getElementById('category_id');
     const impactEl = document.getElementById('impact');
     const urgencyEl = document.getElementById('urgency');
     const labelEl = document.getElementById('previewLabel');
+    const formulaEl = document.getElementById('previewFormula');
     const slaEl = document.getElementById('previewSla');
 
     function updatePreview() {
+        const selectedOption = categoryEl.options[categoryEl.selectedIndex];
+        const baseSla = parseInt(selectedOption?.getAttribute('data-sla') || '24', 10) || 24;
         const score = parseInt(impactEl.value, 10) * parseInt(urgencyEl.value, 10);
+
         let level = 'Rendah (Low)';
-        let sla = '72 Jam';
+        let multiplier = 1.5;
         let pillClass = 'pill-low';
 
         if (score >= 9) {
             level = 'Kritis (Critical)';
-            sla = '2 Jam';
+            multiplier = 0.25;
             pillClass = 'pill-critical';
         } else if (score >= 6) {
             level = 'Tinggi (High)';
-            sla = '8 Jam';
+            multiplier = 0.50;
             pillClass = 'pill-high';
         } else if (score >= 3) {
             level = 'Sedang (Medium)';
-            sla = '24 Jam';
+            multiplier = 1.00;
             pillClass = 'pill-medium';
         }
 
+        const slaHours = Math.max(1, Math.ceil(baseSla * multiplier));
+
         labelEl.textContent = `${level} — Skor ${score}`;
-        slaEl.textContent = sla;
+        formulaEl.textContent = `SLA Dasar Kategori (${baseSla} jam) × Faktor ${multiplier.toFixed(2)} = ${slaHours} Jam`;
+        slaEl.textContent = `${slaHours} Jam`;
         slaEl.className = `pill-soft fs-6 ${pillClass}`;
     }
 
+    categoryEl.addEventListener('change', updatePreview);
     impactEl.addEventListener('change', updatePreview);
     urgencyEl.addEventListener('change', updatePreview);
     updatePreview();

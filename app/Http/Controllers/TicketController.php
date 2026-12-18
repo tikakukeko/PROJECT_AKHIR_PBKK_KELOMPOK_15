@@ -94,7 +94,7 @@ class TicketController extends Controller
         );
 
         return redirect()->route('tickets.show', $ticket)
-            ->with('success', "Tiket {$ticket->ticket_code} berhasil dibuat dengan prioritas ".strtoupper($ticket->priority_level).'.');
+            ->with('success', "Tiket {$ticket->ticket_code} berhasil dibuat dengan prioritas ".strtoupper($ticket->priority_level)." (batas SLA {$ticket->sla_deadline_at->format('d/m/Y H:i')} WIB).");
     }
 
     public function show(Request $request, Ticket $ticket): View
@@ -147,7 +147,7 @@ class TicketController extends Controller
         }
 
         return redirect()->route('tickets.show', $ticket)
-            ->with('success', 'Data tiket berhasil diperbarui dan prioritas dihitung ulang.');
+            ->with('success', "Tiket {$ticket->ticket_code} berhasil diperbarui. Prioritas: ".strtoupper($ticket->fresh()->priority_level)." (SLA {$ticket->fresh()->sla_deadline_at->format('d/m/Y H:i')} WIB).");
     }
 
     public function destroy(Ticket $ticket): RedirectResponse
@@ -171,8 +171,10 @@ class TicketController extends Controller
             return redirect()->route('tickets.show', $ticket)->with('error', $e->getMessage());
         }
 
+        $updated = $ticket->fresh(['assignee']);
+
         return redirect()->route('tickets.show', $ticket)
-            ->with('success', 'Triase prioritas dan penugasan petugas berhasil disimpan.');
+            ->with('success', "Triase {$updated->ticket_code} berhasil disimpan! Ditugaskan ke {$updated->assignee?->name}, prioritas ".strtoupper($updated->priority_level)." (SLA {$updated->sla_deadline_at->format('d/m/Y H:i')} WIB).");
     }
 
     public function startProgress(Request $request, Ticket $ticket): RedirectResponse
@@ -207,7 +209,7 @@ class TicketController extends Controller
         }
 
         return redirect()->route('tickets.show', $ticket)
-            ->with('success', 'Tiket ditandai Selesai. Menunggu penguncian arsip oleh Koordinator.');
+            ->with('success', "Tiket {$ticket->ticket_code} berhasil ditandai Selesai. Menunggu verifikasi dan penguncian arsip oleh Koordinator.");
     }
 
     public function lock(Request $request, Ticket $ticket): RedirectResponse
@@ -225,7 +227,7 @@ class TicketController extends Controller
         }
 
         return redirect()->route('tickets.show', $ticket)
-            ->with('success', 'Tiket telah dikunci (Terkunci) dan tidak dapat diubah kembali.');
+            ->with('success', "Tiket {$ticket->ticket_code} telah dikunci (Terkunci) sebagai arsip final dan tidak dapat diubah kembali.");
     }
 
     public function runEscalation(Request $request): RedirectResponse
