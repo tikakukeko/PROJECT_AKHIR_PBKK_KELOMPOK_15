@@ -11,30 +11,31 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
         :root {
-            --bg-canvas: linear-gradient(135deg, #d7dbf2 0%, #e4e7f7 48%, #d4d8ef 100%);
-            --shell-bg: #f8f9fd;
+            --page-bg: #f3f5fc;
+            --navbar-bg: rgba(255, 255, 255, 0.88);
             --card-bg: #ffffff;
-            --card-soft: #f3f5fc;
+            --card-soft: #f2f4fc;
             --text-main: #1a1935;
             --text-muted: #7a7e9a;
-            --border-soft: rgba(107, 108, 246, 0.11);
+            --border-soft: rgba(107, 108, 246, 0.12);
             --accent: #6b6cf6;
             --accent-hover: #5859e6;
             --accent-soft: #eef0ff;
             --ink-btn: #1a1935;
             --ink-btn-text: #ffffff;
-            --shadow-shell: 0 28px 70px rgba(29, 34, 82, 0.12);
+            --shadow-nav: 0 8px 28px rgba(26, 30, 74, 0.05);
             --shadow-card: 0 12px 32px rgba(26, 30, 74, 0.05);
-            --shadow-float: 0 16px 36px rgba(26, 30, 74, 0.08);
+            --shadow-float: 0 16px 36px rgba(26, 30, 74, 0.085);
             --input-bg: #f5f6fb;
             --table-hover: #f7f8fe;
+            --navbar-height: 72px;
         }
 
         [data-theme="dark"] {
-            --bg-canvas: linear-gradient(135deg, #101122 0%, #171933 50%, #111326 100%);
-            --shell-bg: #16182d;
-            --card-bg: #1e213d;
-            --card-soft: #25294a;
+            --page-bg: #111326;
+            --navbar-bg: rgba(22, 24, 45, 0.88);
+            --card-bg: #1c1f3a;
+            --card-soft: #242848;
             --text-main: #f3f4fc;
             --text-muted: #9da2c4;
             --border-soft: rgba(139, 141, 255, 0.16);
@@ -43,10 +44,10 @@
             --accent-soft: rgba(118, 119, 255, 0.18);
             --ink-btn: #f3f4fc;
             --ink-btn-text: #16182d;
-            --shadow-shell: 0 28px 70px rgba(0, 0, 0, 0.45);
-            --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.24);
-            --shadow-float: 0 14px 34px rgba(0, 0, 0, 0.32);
-            --input-bg: #242848;
+            --shadow-nav: 0 10px 28px rgba(0, 0, 0, 0.34);
+            --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.25);
+            --shadow-float: 0 14px 34px rgba(0, 0, 0, 0.34);
+            --input-bg: #232746;
             --table-hover: rgba(118, 119, 255, 0.09);
         }
 
@@ -56,74 +57,166 @@
 
         body {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: var(--bg-canvas);
+            background-color: var(--page-bg);
             color: var(--text-main);
             min-height: 100vh;
             margin: 0;
-            padding: 18px;
-            position: relative;
+            padding: 0;
             overflow-x: hidden;
-        }
-
-        /* Subtle decorative geometry on outer canvas matching reference */
-        body::before,
-        body::after {
-            content: '';
-            position: fixed;
-            border-radius: 50%;
-            pointer-events: none;
-            z-index: 0;
-        }
-        body::before {
-            width: 260px;
-            height: 260px;
-            border: 1.5px solid rgba(107, 108, 246, 0.22);
-            top: -80px;
-            left: -70px;
-        }
-        body::after {
-            width: 320px;
-            height: 320px;
-            border: 1.5px solid rgba(107, 108, 246, 0.18);
-            bottom: -120px;
-            right: -90px;
-        }
-
-        .app-shell {
-            position: relative;
-            z-index: 1;
-            max-width: 1420px;
-            min-height: calc(100vh - 36px);
-            margin: 0 auto;
-            background: var(--shell-bg);
-            border-radius: 30px;
-            box-shadow: var(--shadow-shell);
             display: flex;
-            overflow: hidden;
-            border: 1px solid var(--border-soft);
+            flex-direction: column;
         }
 
-        /* Curved Left Purple Icon Rail */
-        .side-rail-wrap {
-            width: 82px;
-            flex-shrink: 0;
+        /* Fixed Full-Width Top Navbar */
+        .fixed-topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--navbar-height);
+            z-index: 1030;
+            background: var(--navbar-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-soft);
+            box-shadow: var(--shadow-nav);
+            padding: 0 28px;
             display: flex;
             align-items: center;
-            padding: 24px 0;
-            position: relative;
+            justify-content: space-between;
+            gap: 18px;
         }
 
-        .side-rail {
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            min-width: 0;
+        }
+
+        .brand-mark {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 800;
+            font-size: 1rem;
+            letter-spacing: -0.3px;
+            white-space: nowrap;
+        }
+
+        .brand-mark:hover {
+            color: var(--text-main);
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            background: linear-gradient(145deg, #6b6cf6, #7a73fb);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            box-shadow: 0 6px 14px rgba(107, 108, 246, 0.3);
+            flex-shrink: 0;
+        }
+
+        .topbar-tabs {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .topbar-tab {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 2px;
+            position: relative;
+            white-space: nowrap;
+            transition: color 0.18s ease;
+        }
+
+        .topbar-tab:hover,
+        .topbar-tab.active {
+            color: var(--text-main);
+        }
+
+        .topbar-tab.active::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -6px;
+            height: 2.5px;
+            border-radius: 999px;
+            background: var(--accent);
+        }
+
+        .topbar-search {
+            position: relative;
+            flex: 0 1 280px;
+            min-width: 180px;
+        }
+
+        .topbar-search input {
+            width: 100%;
+            height: 40px;
+            border-radius: 14px;
+            border: 1px solid var(--border-soft);
+            background: var(--input-bg);
+            color: var(--text-main);
+            padding: 0 14px 0 38px;
+            font-size: 0.84rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+        }
+
+        .topbar-search input:focus {
+            background: var(--card-bg);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(107, 108, 246, 0.15);
+        }
+
+        .topbar-search i {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        /* Fixed Curved Left Purple Icon Rail */
+        .side-rail-fixed {
+            position: fixed;
+            left: 0;
+            top: calc(50% + (var(--navbar-height) / 2));
+            transform: translateY(-50%);
+            z-index: 1020;
             width: 68px;
             background: linear-gradient(180deg, #6b6cf6 0%, #7570f7 55%, #6563ec 100%);
             border-radius: 0 34px 34px 0;
-            padding: 28px 0;
+            padding: 26px 0;
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 14px;
-            box-shadow: 8px 14px 32px rgba(107, 108, 246, 0.28);
-            position: relative;
+            box-shadow: 10px 16px 34px rgba(107, 108, 246, 0.28);
         }
 
         .rail-link {
@@ -133,8 +226,8 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            color: rgba(255, 255, 255, 0.82);
-            font-size: 1.15rem;
+            color: rgba(255, 255, 255, 0.84);
+            font-size: 1.12rem;
             text-decoration: none;
             position: relative;
             transition: all 0.2s ease;
@@ -169,97 +262,21 @@
             line-height: 1.1;
         }
 
-        .shell-main {
+        /* Full-Viewport Page Canvas (No Outer Boxed Container) */
+        .page-workspace {
             flex: 1;
-            min-width: 0;
+            width: 100%;
+            min-height: 100vh;
+            padding-top: calc(var(--navbar-height) + 26px);
+            padding-bottom: 28px;
+            padding-right: 36px;
+            padding-left: 36px;
             display: flex;
             flex-direction: column;
-            padding: 24px 34px 28px 18px;
         }
 
-        /* Top Header Bar */
-        .topbar {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            margin-bottom: 24px;
-        }
-
-        .topbar-tabs {
-            display: flex;
-            align-items: center;
-            gap: 24px;
-        }
-
-        .topbar-tab {
-            text-decoration: none;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            padding: 6px 2px;
-            position: relative;
-            transition: color 0.18s ease;
-        }
-
-        .topbar-tab:hover,
-        .topbar-tab.active {
-            color: var(--text-main);
-        }
-
-        .topbar-tab.active::after {
-            content: '';
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: -4px;
-            height: 2.5px;
-            border-radius: 999px;
-            background: var(--accent);
-        }
-
-        .topbar-search {
-            position: relative;
-            flex: 0 1 280px;
-            min-width: 190px;
-        }
-
-        .topbar-search input {
-            width: 100%;
-            height: 40px;
-            border-radius: 14px;
-            border: 1px solid var(--border-soft);
-            background: var(--card-bg);
-            color: var(--text-main);
-            padding: 0 14px 0 38px;
-            font-size: 0.84rem;
-            outline: none;
-            transition: border-color 0.2s, box-shadow 0.2s;
-        }
-
-        .topbar-search input:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(107, 108, 246, 0.15);
-        }
-
-        .topbar-search i {
-            position: absolute;
-            left: 13px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-muted);
-            font-size: 0.88rem;
-        }
-
-        .topbar-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
+        .page-workspace.has-rail {
+            padding-left: 100px;
         }
 
         /* Light / Dark Segmented Pill */
@@ -326,6 +343,7 @@
             align-items: center;
             gap: 7px;
             text-decoration: none;
+            white-space: nowrap;
             transition: all 0.18s ease;
         }
 
@@ -346,6 +364,7 @@
             align-items: center;
             gap: 7px;
             text-decoration: none;
+            white-space: nowrap;
             transition: transform 0.15s ease, opacity 0.15s ease;
         }
 
@@ -367,6 +386,7 @@
             align-items: center;
             gap: 7px;
             text-decoration: none;
+            white-space: nowrap;
             transition: all 0.18s ease;
         }
 
@@ -495,7 +515,7 @@
             color: var(--accent);
         }
 
-        /* Soft Pastel Badges matching reference */
+        /* Soft Pastel Badges */
         .pill-soft {
             display: inline-flex;
             align-items: center;
@@ -635,7 +655,7 @@
 
         .shell-footer {
             margin-top: auto;
-            padding-top: 22px;
+            padding-top: 28px;
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
@@ -645,199 +665,219 @@
             color: var(--text-muted);
         }
 
-        /* Mobile responsiveness */
+        /* Responsive Mobile & Tablet */
+        @media (max-width: 1199.98px) {
+            .topbar-search {
+                display: none;
+            }
+        }
+
         @media (max-width: 991.98px) {
-            body { padding: 10px; }
-            .app-shell { flex-direction: column; border-radius: 22px; }
-            .side-rail-wrap { width: 100%; padding: 12px 14px 0; justify-content: center; }
-            .side-rail {
-                width: 100%;
+            .fixed-topbar {
+                padding: 0 16px;
+            }
+            .topbar-tabs {
+                display: none;
+            }
+            .side-rail-fixed {
+                top: auto;
+                bottom: 12px;
+                left: 14px;
+                right: 14px;
+                width: auto;
+                transform: none;
                 flex-direction: row;
                 justify-content: space-around;
-                border-radius: 20px;
-                padding: 10px 14px;
-                gap: 6px;
+                border-radius: 22px;
+                padding: 8px 12px;
+                gap: 4px;
             }
-            .shell-main { padding: 18px; }
-            .topbar-tabs { display: none; }
+            .page-workspace,
+            .page-workspace.has-rail {
+                padding-left: 16px;
+                padding-right: 16px;
+                padding-bottom: 92px;
+            }
         }
     </style>
     @stack('styles')
 </head>
 <body>
-<div class="app-shell">
+{{-- Fixed Full-Width Top Navbar --}}
+<header class="fixed-topbar">
     @auth
-        {{-- Curved Left Icon Rail --}}
-        <aside class="side-rail-wrap" aria-label="Navigasi Utama">
-            <nav class="side-rail">
-                <a href="{{ route('dashboard') }}" class="rail-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" title="Dashboard">
-                    <i class="bi bi-grid-fill"></i>
+        <div class="topbar-left">
+            <a href="{{ route('dashboard') }}" class="brand-mark">
+                <span class="brand-icon"><i class="bi bi-headset"></i></span>
+                <span class="d-none d-sm-inline">Helpdesk</span>
+            </a>
+
+            <nav class="topbar-tabs" aria-label="Menu Atas">
+                <a href="{{ route('dashboard') }}" class="topbar-tab {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                    <i class="bi bi-grid"></i> Dashboard
                 </a>
-                <a href="{{ route('tickets.index') }}" class="rail-link {{ request()->routeIs('tickets.index', 'tickets.show', 'tickets.edit') && request('escalated') !== '1' ? 'active' : '' }}" title="Daftar Tiket">
-                    <i class="bi bi-ticket-detailed-fill"></i>
+                <a href="{{ route('tickets.index') }}" class="topbar-tab {{ request()->routeIs('tickets.*') ? 'active' : '' }}">
+                    <i class="bi bi-diagram-3"></i> Alur Tiket
                 </a>
-                <a href="{{ route('tickets.index', ['escalated' => 1]) }}" class="rail-link {{ request()->routeIs('tickets.index') && request('escalated') === '1' ? 'active' : '' }}" title="Pantauan Eskalasi SLA">
-                    <i class="bi bi-pie-chart-fill"></i>
-                    <span class="rail-badge">SLA</span>
-                </a>
-                @if(auth()->user()->isPelapor())
-                    <a href="{{ route('tickets.create') }}" class="rail-link {{ request()->routeIs('tickets.create') ? 'active' : '' }}" title="Buat Tiket Baru">
-                        <i class="bi bi-plus-square-fill"></i>
-                    </a>
-                @endif
                 @if(auth()->user()->isKoordinator())
-                    <a href="{{ route('categories.index') }}" class="rail-link {{ request()->routeIs('categories.*') ? 'active' : '' }}" title="Kategori Layanan">
-                        <i class="bi bi-tags-fill"></i>
+                    <a href="{{ route('categories.index') }}" class="topbar-tab {{ request()->routeIs('categories.*') ? 'active' : '' }}">
+                        <i class="bi bi-sliders"></i> Kategori SLA
+                    </a>
+                @elseif(auth()->user()->isPelapor())
+                    <a href="{{ route('tickets.create') }}" class="topbar-tab {{ request()->routeIs('tickets.create') ? 'active' : '' }}">
+                        <i class="bi bi-plus-circle"></i> Lapor Baru
                     </a>
                 @endif
-                <a href="{{ route('tickets.index', ['status' => 'open']) }}" class="rail-link" title="Tiket Menunggu Triase">
-                    <i class="bi bi-bell-fill"></i>
-                </a>
-                <form action="{{ route('logout') }}" method="POST" class="m-0">
-                    @csrf
-                    <button type="submit" class="rail-link" title="Keluar">
-                        <i class="bi bi-box-arrow-left"></i>
-                    </button>
-                </form>
             </nav>
-        </aside>
-    @endauth
+        </div>
 
-    <div class="shell-main">
-        {{-- Top Bar --}}
-        <header class="topbar">
-            @auth
-                <div class="topbar-tabs">
-                    <a href="{{ route('dashboard') }}" class="topbar-tab {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                        <i class="bi bi-grid"></i> Dashboard
-                    </a>
-                    <a href="{{ route('tickets.index') }}" class="topbar-tab {{ request()->routeIs('tickets.*') ? 'active' : '' }}">
-                        <i class="bi bi-diagram-3"></i> Alur Tiket
-                    </a>
-                    @if(auth()->user()->isKoordinator())
-                        <a href="{{ route('categories.index') }}" class="topbar-tab {{ request()->routeIs('categories.*') ? 'active' : '' }}">
-                            <i class="bi bi-sliders"></i> Kategori SLA
-                        </a>
-                    @elseif(auth()->user()->isPelapor())
-                        <a href="{{ route('tickets.create') }}" class="topbar-tab {{ request()->routeIs('tickets.create') ? 'active' : '' }}">
-                            <i class="bi bi-plus-circle"></i> Lapor Baru
-                        </a>
-                    @endif
-                </div>
+        <form action="{{ route('tickets.index') }}" method="GET" class="topbar-search">
+            <i class="bi bi-search"></i>
+            <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari kode atau judul tiket...">
+        </form>
 
-                <form action="{{ route('tickets.index') }}" method="GET" class="topbar-search">
-                    <i class="bi bi-search"></i>
-                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari kode atau judul tiket...">
-                </form>
+        <div class="topbar-actions">
+            <div class="theme-switch" role="group" aria-label="Pilih tema warna">
+                <button type="button" class="theme-btn" data-set-theme="light">
+                    <i class="bi bi-sun-fill"></i> <span class="d-none d-md-inline">Light</span>
+                </button>
+                <button type="button" class="theme-btn" data-set-theme="dark">
+                    <i class="bi bi-moon-stars"></i> <span class="d-none d-md-inline">Dark</span>
+                </button>
+            </div>
 
-                <div class="topbar-actions">
-                    {{-- Light / Dark Toggle --}}
-                    <div class="theme-switch" role="group" aria-label="Pilih tema warna">
-                        <button type="button" class="theme-btn" data-set-theme="light">
-                            <i class="bi bi-sun-fill"></i> Light
-                        </button>
-                        <button type="button" class="theme-btn" data-set-theme="dark">
-                            <i class="bi bi-moon-stars"></i> Dark
-                        </button>
-                    </div>
+            <a href="{{ route('tickets.index', ['escalated' => 1]) }}" class="icon-circle-btn" title="Notifikasi Eskalasi SLA">
+                <i class="bi bi-bell"></i>
+            </a>
 
-                    <a href="{{ route('tickets.index', ['escalated' => 1]) }}" class="icon-circle-btn" title="Notifikasi Eskalasi SLA">
-                        <i class="bi bi-bell"></i>
-                    </a>
-
-                    <div class="dropdown">
-                        <button class="btn-soft-chip dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <span class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold text-white" style="width:22px;height:22px;background:#6b6cf6;font-size:0.7rem;">
-                                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                            </span>
-                            <span class="d-none d-sm-inline">{{ auth()->user()->roleLabel() }}</span>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <li class="px-3 py-2 small">
-                                <div class="fw-bold">{{ auth()->user()->name }}</div>
-                                <div class="text-muted">{{ auth()->user()->email }}</div>
-                            </li>
-                            <li><hr class="dropdown-divider my-1"></li>
-                            <li>
-                                <form action="{{ route('logout') }}" method="POST" class="m-0">
-                                    @csrf
-                                    <button type="submit" class="dropdown-item text-danger fw-semibold">
-                                        <i class="bi bi-box-arrow-right me-2"></i>Keluar Sistem
-                                    </button>
-                                </form>
-                            </li>
-                        </ul>
-                    </div>
-
-                    @if(auth()->user()->isPelapor())
-                        <a href="{{ route('tickets.create') }}" class="btn-ink">
-                            <i class="bi bi-plus-lg"></i> Buat Tiket
-                        </a>
-                    @elseif(auth()->user()->isKoordinator())
-                        <form action="{{ route('sla.escalate') }}" method="POST" class="m-0">
+            <div class="dropdown">
+                <button class="btn-soft-chip dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span class="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold text-white" style="width:22px;height:22px;background:#6b6cf6;font-size:0.7rem;">
+                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                    </span>
+                    <span class="d-none d-sm-inline">{{ auth()->user()->roleLabel() }}</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li class="px-3 py-2 small">
+                        <div class="fw-bold">{{ auth()->user()->name }}</div>
+                        <div class="text-muted">{{ auth()->user()->email }}</div>
+                    </li>
+                    <li><hr class="dropdown-divider my-1"></li>
+                    <li>
+                        <form action="{{ route('logout') }}" method="POST" class="m-0">
                             @csrf
-                            <button type="submit" class="btn-ink">
-                                <i class="bi bi-alarm"></i> Cek SLA
+                            <button type="submit" class="dropdown-item text-danger fw-semibold">
+                                <i class="bi bi-box-arrow-right me-2"></i>Keluar Sistem
                             </button>
                         </form>
-                    @else
-                        <a href="{{ route('tickets.index', ['status' => 'triaged']) }}" class="btn-ink">
-                            <i class="bi bi-list-check"></i> Antrean Tugas
-                        </a>
-                    @endif
-                </div>
-            @else
-                <a href="{{ route('login') }}" class="text-decoration-none d-inline-flex align-items-center gap-2 fw-bold" style="color: var(--text-main); font-size: 1.05rem;">
-                    <span class="plus-square" style="width:36px;height:36px;border-radius:12px;"><i class="bi bi-headset"></i></span>
-                    Helpdesk Tiket Layanan
-                </a>
-                <div class="topbar-actions">
-                    <div class="theme-switch" role="group" aria-label="Pilih tema warna">
-                        <button type="button" class="theme-btn" data-set-theme="light"><i class="bi bi-sun-fill"></i> Light</button>
-                        <button type="button" class="theme-btn" data-set-theme="dark"><i class="bi bi-moon-stars"></i> Dark</button>
-                    </div>
-                    <a href="{{ route('login') }}" class="btn-soft-chip">Masuk</a>
-                    <a href="{{ route('register') }}" class="btn-ink">Daftar Pelapor</a>
-                </div>
-            @endauth
-        </header>
-
-        {{-- Flash Alerts --}}
-        @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show py-2 px-3 small" role="alert">
-                <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
-                <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-
-        @if(session('error'))
-            <div class="alert alert-danger alert-dismissible fade show py-2 px-3 small" role="alert">
-                <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
-                <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-
-        @if($errors->any())
-            <div class="alert alert-danger alert-dismissible fade show py-2 px-3 small" role="alert">
-                <div class="fw-semibold mb-1"><i class="bi bi-exclamation-circle me-1"></i>Terdapat kesalahan pada input Anda:</div>
-                <ul class="mb-0 ps-3">
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
+                    </li>
                 </ul>
-                <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert"></button>
             </div>
+
+            @if(auth()->user()->isPelapor())
+                <a href="{{ route('tickets.create') }}" class="btn-ink">
+                    <i class="bi bi-plus-lg"></i> <span class="d-none d-sm-inline">Buat Tiket</span>
+                </a>
+            @elseif(auth()->user()->isKoordinator())
+                <form action="{{ route('sla.escalate') }}" method="POST" class="m-0">
+                    @csrf
+                    <button type="submit" class="btn-ink">
+                        <i class="bi bi-alarm"></i> <span class="d-none d-sm-inline">Cek SLA</span>
+                    </button>
+                </form>
+            @else
+                <a href="{{ route('tickets.index', ['status' => 'triaged']) }}" class="btn-ink">
+                    <i class="bi bi-list-check"></i> <span class="d-none d-sm-inline">Antrean Tugas</span>
+                </a>
+            @endif
+        </div>
+    @else
+        <a href="{{ route('login') }}" class="brand-mark">
+            <span class="brand-icon"><i class="bi bi-headset"></i></span>
+            <span>Helpdesk Tiket Layanan</span>
+        </a>
+        <div class="topbar-actions">
+            <div class="theme-switch" role="group" aria-label="Pilih tema warna">
+                <button type="button" class="theme-btn" data-set-theme="light"><i class="bi bi-sun-fill"></i> Light</button>
+                <button type="button" class="theme-btn" data-set-theme="dark"><i class="bi bi-moon-stars"></i> Dark</button>
+            </div>
+            <a href="{{ route('login') }}" class="btn-soft-chip">Masuk</a>
+            <a href="{{ route('register') }}" class="btn-ink">Daftar Pelapor</a>
+        </div>
+    @endauth
+</header>
+
+@auth
+    {{-- Fixed Curved Left Purple Icon Rail --}}
+    <aside class="side-rail-fixed" aria-label="Navigasi Cepat">
+        <a href="{{ route('dashboard') }}" class="rail-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" title="Dashboard">
+            <i class="bi bi-grid-fill"></i>
+        </a>
+        <a href="{{ route('tickets.index') }}" class="rail-link {{ request()->routeIs('tickets.index', 'tickets.show', 'tickets.edit') && request('escalated') !== '1' ? 'active' : '' }}" title="Daftar Tiket">
+            <i class="bi bi-ticket-detailed-fill"></i>
+        </a>
+        <a href="{{ route('tickets.index', ['escalated' => 1]) }}" class="rail-link {{ request()->routeIs('tickets.index') && request('escalated') === '1' ? 'active' : '' }}" title="Pantauan Eskalasi SLA">
+            <i class="bi bi-pie-chart-fill"></i>
+            <span class="rail-badge">SLA</span>
+        </a>
+        @if(auth()->user()->isPelapor())
+            <a href="{{ route('tickets.create') }}" class="rail-link {{ request()->routeIs('tickets.create') ? 'active' : '' }}" title="Buat Tiket Baru">
+                <i class="bi bi-plus-square-fill"></i>
+            </a>
         @endif
+        @if(auth()->user()->isKoordinator())
+            <a href="{{ route('categories.index') }}" class="rail-link {{ request()->routeIs('categories.*') ? 'active' : '' }}" title="Kategori Layanan">
+                <i class="bi bi-tags-fill"></i>
+            </a>
+        @endif
+        <a href="{{ route('tickets.index', ['status' => 'open']) }}" class="rail-link" title="Tiket Menunggu Triase">
+            <i class="bi bi-bell-fill"></i>
+        </a>
+        <form action="{{ route('logout') }}" method="POST" class="m-0">
+            @csrf
+            <button type="submit" class="rail-link" title="Keluar">
+                <i class="bi bi-box-arrow-left"></i>
+            </button>
+        </form>
+    </aside>
+@endauth
 
-        <main class="flex-grow-1">
-            @yield('content')
-        </main>
+{{-- Full-Viewport Main Content (No Boxed Shell Container) --}}
+<div class="page-workspace @auth has-rail @endauth">
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show py-2 px-3 small" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
+            <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
 
-        <footer class="shell-footer">
-            <span><strong>Helpdesk Tiket Layanan</strong> • Project Akhir PBKK, Informatika Universitas Bengkulu</span>
-            <span>Alur: Lapor → Triase Prioritas → Ditanggapi → Selesai → Terkunci</span>
-        </footer>
-    </div>
+    @if(session('error'))
+        <div class="alert alert-danger alert-dismissible fade show py-2 px-3 small" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
+            <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    @if($errors->any())
+        <div class="alert alert-danger alert-dismissible fade show py-2 px-3 small" role="alert">
+            <div class="fw-semibold mb-1"><i class="bi bi-exclamation-circle me-1"></i>Terdapat kesalahan pada input Anda:</div>
+            <ul class="mb-0 ps-3">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+            <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    <main class="flex-grow-1">
+        @yield('content')
+    </main>
+
+    <footer class="shell-footer">
+        <span><strong>Helpdesk Tiket Layanan</strong> • Project Akhir PBKK, Informatika Universitas Bengkulu</span>
+        <span>Alur: Lapor → Triase Prioritas → Ditanggapi → Selesai → Terkunci</span>
+    </footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
