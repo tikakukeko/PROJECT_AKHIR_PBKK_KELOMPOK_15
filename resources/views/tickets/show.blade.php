@@ -15,14 +15,14 @@
     $currentStepIndex = array_search($ticket->status, $stepKeys, true);
 @endphp
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
             <h1 class="h4 fw-bold mb-0">{{ $ticket->ticket_code }}</h1>
-            <span class="badge {{ $ticket->statusBadgeClass() }}">{{ $ticket->statusLabel() }}</span>
-            <span class="badge {{ $ticket->priorityBadgeClass() }}">{{ $ticket->priorityLabel() }} (Skor {{ $ticket->priority_score }})</span>
+            <span class="pill-soft pill-{{ $ticket->status }}">{{ $ticket->statusLabel() }}</span>
+            <span class="pill-soft pill-{{ $ticket->priority_level }}">{{ $ticket->priorityLabel() }} (Skor {{ $ticket->priority_score }})</span>
             @if($ticket->is_escalated)
-                <span class="badge bg-danger"><i class="bi bi-exclamation-octagon me-1"></i>TERESKALASI SLA</span>
+                <span class="pill-soft pill-critical"><i class="bi bi-exclamation-octagon"></i> TERESKALASI SLA</span>
             @endif
         </div>
         <div class="text-muted small mt-1">Dibuat pada {{ $ticket->created_at->format('d/m/Y H:i') }} • Kategori: {{ $ticket->category->name }}</div>
@@ -30,25 +30,25 @@
 
     <div class="d-flex gap-2">
         @can('update', $ticket)
-            <a href="{{ route('tickets.edit', $ticket) }}" class="btn btn-sm btn-outline-primary">
-                <i class="bi bi-pencil me-1"></i>Ubah
+            <a href="{{ route('tickets.edit', $ticket) }}" class="btn-soft-chip">
+                <i class="bi bi-pencil"></i> Ubah
             </a>
         @endcan
         @can('delete', $ticket)
             <form action="{{ route('tickets.destroy', $ticket) }}" method="POST" onsubmit="return confirm('Hapus tiket ini?');">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="btn btn-sm btn-outline-danger">
+                <button type="submit" class="btn btn-sm btn-outline-danger py-2 px-3">
                     <i class="bi bi-trash me-1"></i>Hapus
                 </button>
             </form>
         @endcan
-        <a href="{{ route('tickets.index') }}" class="btn btn-sm btn-outline-secondary">← Daftar Tiket</a>
+        <a href="{{ route('tickets.index') }}" class="btn-soft-chip">← Daftar Tiket</a>
     </div>
 </div>
 
 {{-- Stepper Alur Sistem --}}
-<div class="card p-3 mb-4">
+<div class="bento-card p-4 mb-4">
     <div class="d-flex justify-content-between align-items-start">
         @foreach($steps as $key => $label)
             @php
@@ -64,7 +64,7 @@
             @endphp
             <div class="workflow-step {{ $stateClass }}">
                 <div class="step-dot">{{ $idx + 1 }}</div>
-                <div class="small {{ $idx === $currentStepIndex ? 'fw-bold text-primary' : 'text-muted' }}">{{ $label }}</div>
+                <div class="small {{ $idx === $currentStepIndex ? 'fw-bold' : 'text-muted' }}" style="{{ $idx === $currentStepIndex ? 'color: var(--accent);' : '' }}">{{ $label }}</div>
             </div>
         @endforeach
     </div>
@@ -82,41 +82,41 @@
 <div class="row g-4">
     <div class="col-lg-8">
         {{-- Informasi Utama --}}
-        <div class="card p-4 mb-4">
+        <div class="bento-card p-4 mb-4">
             <h2 class="h5 fw-bold mb-3">{{ $ticket->title }}</h2>
-            <p class="mb-4" style="white-space: pre-line;">{{ $ticket->description }}</p>
+            <p class="mb-4" style="white-space: pre-line; line-height: 1.65;">{{ $ticket->description }}</p>
 
-            <div class="row g-3 small bg-light rounded p-3">
+            <div class="row g-3 small rounded-4 p-3" style="background: var(--card-soft);">
                 <div class="col-sm-4">
                     <div class="text-muted">Pelapor</div>
-                    <div class="fw-semibold">{{ $ticket->reporter->name }}</div>
+                    <div class="fw-bold">{{ $ticket->reporter->name }}</div>
                 </div>
                 <div class="col-sm-4">
                     <div class="text-muted">Petugas Penanggung Jawab</div>
-                    <div class="fw-semibold">{{ $ticket->assignee?->name ?? 'Belum ditugaskan' }}</div>
+                    <div class="fw-bold">{{ $ticket->assignee?->name ?? 'Belum ditugaskan' }}</div>
                 </div>
                 <div class="col-sm-4">
                     <div class="text-muted">Batas SLA</div>
-                    <div class="fw-semibold {{ $ticket->isActive() && $ticket->isSlaBreached() ? 'text-danger' : '' }}">
+                    <div class="fw-bold {{ $ticket->isActive() && $ticket->isSlaBreached() ? 'text-danger' : '' }}">
                         {{ $ticket->sla_deadline_at->format('d/m/Y H:i') }}
                     </div>
                 </div>
                 <div class="col-sm-4">
                     <div class="text-muted">Dampak × Urgensi</div>
-                    <div class="fw-semibold">{{ $ticket->impact }} × {{ $ticket->urgency }} = Skor {{ $ticket->priority_score }}</div>
+                    <div class="fw-bold">{{ $ticket->impact }} × {{ $ticket->urgency }} = Skor {{ $ticket->priority_score }}</div>
                 </div>
                 <div class="col-sm-4">
                     <div class="text-muted">Waktu Selesai</div>
-                    <div class="fw-semibold">{{ $ticket->resolved_at?->format('d/m/Y H:i') ?? '-' }}</div>
+                    <div class="fw-bold">{{ $ticket->resolved_at?->format('d/m/Y H:i') ?? '-' }}</div>
                 </div>
                 <div class="col-sm-4">
                     <div class="text-muted">Waktu Terkunci</div>
-                    <div class="fw-semibold">{{ $ticket->locked_at?->format('d/m/Y H:i') ?? '-' }}</div>
+                    <div class="fw-bold">{{ $ticket->locked_at?->format('d/m/Y H:i') ?? '-' }}</div>
                 </div>
             </div>
 
             @if($ticket->resolution_note)
-                <div class="alert alert-success mt-3 mb-0">
+                <div class="p-3 rounded-4 mt-3" style="background: #e5f7f1; color: #16654e;">
                     <div class="fw-bold small mb-1"><i class="bi bi-check2-circle me-1"></i>Ringkasan Penyelesaian:</div>
                     <div class="small" style="white-space: pre-line;">{{ $ticket->resolution_note }}</div>
                 </div>
@@ -124,19 +124,19 @@
         </div>
 
         {{-- Tanggapan Tiket --}}
-        <div class="card p-4 mb-4">
+        <div class="bento-card p-4 mb-4">
             <h3 class="h6 fw-bold mb-3">
-                <i class="bi bi-chat-left-text me-1"></i>Tanggapan & Diskusi ({{ $responses->count() }})
+                <i class="bi bi-chat-left-text me-1" style="color: var(--accent);"></i>Tanggapan & Diskusi ({{ $responses->count() }})
             </h3>
 
             @forelse($responses as $resp)
-                <div class="border rounded p-3 mb-3 {{ $resp->is_internal_note ? 'bg-warning-subtle border-warning' : 'bg-white' }}">
+                <div class="rounded-4 p-3 mb-3" style="background: {{ $resp->is_internal_note ? 'rgba(255, 193, 7, 0.14)' : 'var(--card-soft)' }}; border: 1px solid var(--border-soft);">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <div>
-                            <span class="fw-semibold">{{ $resp->user->name }}</span>
-                            <span class="badge bg-secondary ms-1">{{ $resp->user->roleLabel() }}</span>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="fw-bold small">{{ $resp->user->name }}</span>
+                            <span class="pill-soft pill-medium py-0 px-2" style="font-size:0.68rem;">{{ $resp->user->roleLabel() }}</span>
                             @if($resp->is_internal_note)
-                                <span class="badge bg-warning text-dark ms-1">Catatan Internal</span>
+                                <span class="pill-soft pill-triaged py-0 px-2" style="font-size:0.68rem;">Catatan Internal</span>
                             @endif
                         </div>
                         <small class="text-muted">{{ $resp->created_at->format('d/m/Y H:i') }}</small>
@@ -148,12 +148,12 @@
             @endforelse
 
             @if($ticket->isLocked())
-                <div class="alert alert-dark small mb-0">
-                    <i class="bi bi-lock-fill me-1"></i>Tiket berstatus <strong>Terkunci</strong>. Pengiriman tanggapan baru dinonaktifkan di sisi server untuk menjaga integritas arsip.
+                <div class="p-3 rounded-4 small fw-semibold" style="background: #1a1935; color: #ffffff;">
+                    <i class="bi bi-lock-fill me-2"></i>Tiket berstatus <strong>Terkunci</strong>. Pengiriman tanggapan baru dinonaktifkan di sisi server untuk menjaga integritas arsip.
                 </div>
             @else
                 @can('respond', $ticket)
-                    <form action="{{ route('tickets.responses.store', $ticket) }}" method="POST" class="mt-2">
+                    <form action="{{ route('tickets.responses.store', $ticket) }}" method="POST" class="mt-3">
                         @csrf
                         <div class="mb-2">
                             <label for="message" class="form-label small fw-semibold">Tulis Tanggapan</label>
@@ -165,11 +165,11 @@
                         @if(!auth()->user()->isPelapor())
                             <div class="form-check mb-3">
                                 <input type="checkbox" class="form-check-input" id="is_internal_note" name="is_internal_note" value="1">
-                                <label class="form-check-label small" for="is_internal_note">Simpan sebagai catatan internal (tidak terlihat oleh Pelapor)</label>
+                                <label class="form-check-label small text-muted" for="is_internal_note">Simpan sebagai catatan internal (tidak terlihat oleh Pelapor)</label>
                             </div>
                         @endif
-                        <button type="submit" class="btn btn-primary btn-sm">
-                            <i class="bi bi-send me-1"></i>Kirim Tanggapan
+                        <button type="submit" class="btn-accent">
+                            <i class="bi bi-send"></i> Kirim Tanggapan
                         </button>
                     </form>
                 @endcan
@@ -180,8 +180,8 @@
     <div class="col-lg-4">
         {{-- Panel Aksi Koordinator: Triase --}}
         @can('triage', $ticket)
-            <div class="card p-4 mb-4 border-top border-4 border-info">
-                <h3 class="h6 fw-bold mb-3"><i class="bi bi-sliders me-1"></i>Triase Prioritas & Penugasan</h3>
+            <div class="bento-card p-4 mb-4" style="border-top: 4px solid var(--accent);">
+                <h3 class="h6 fw-bold mb-3"><i class="bi bi-sliders me-1" style="color: var(--accent);"></i>Triase Prioritas & Penugasan</h3>
                 <form action="{{ route('tickets.triage', $ticket) }}" method="POST">
                     @csrf
                     <div class="mb-2">
@@ -223,40 +223,38 @@
                         <label for="triage_note" class="form-label small fw-semibold">Catatan Triase (opsional)</label>
                         <textarea id="triage_note" name="triage_note" rows="2" class="form-control form-control-sm" placeholder="Alasan penyesuaian prioritas / arahan..."></textarea>
                     </div>
-                    <button type="submit" class="btn btn-info text-dark fw-semibold btn-sm w-100">Simpan Triase & Tugaskan</button>
+                    <button type="submit" class="btn-accent w-100 justify-content-center">Simpan Triase & Tugaskan</button>
                 </form>
             </div>
         @endcan
 
-        {{-- Panel Aksi Petugas/Koordinator: Mulai Tangani & Selesaikan --}}
         @can('startProgress', $ticket)
-            <div class="card p-3 mb-3 border-top border-4 border-primary">
+            <div class="bento-card p-3 mb-3">
                 <form action="{{ route('tickets.start', $ticket) }}" method="POST" class="m-0">
                     @csrf
-                    <button type="submit" class="btn btn-primary btn-sm w-100">
-                        <i class="bi bi-play-circle me-1"></i>Mulai Tanggapi Tiket
+                    <button type="submit" class="btn-accent w-100 justify-content-center">
+                        <i class="bi bi-play-circle"></i> Mulai Tanggapi Tiket
                     </button>
                 </form>
             </div>
         @endcan
 
         @can('resolve', $ticket)
-            <div class="card p-4 mb-4 border-top border-4 border-success">
-                <h3 class="h6 fw-bold mb-2"><i class="bi bi-check-circle me-1"></i>Selesaikan Tiket</h3>
+            <div class="bento-card p-4 mb-4" style="border-top: 4px solid #56c2a2;">
+                <h3 class="h6 fw-bold mb-2"><i class="bi bi-check-circle me-1" style="color: #56c2a2;"></i>Selesaikan Tiket</h3>
                 <form action="{{ route('tickets.resolve', $ticket) }}" method="POST">
                     @csrf
                     <div class="mb-3">
                         <label for="resolution_note" class="form-label small fw-semibold">Ringkasan Solusi</label>
                         <textarea id="resolution_note" name="resolution_note" rows="3" class="form-control form-control-sm" placeholder="Jelaskan tindakan perbaikan yang sudah dilakukan..." required></textarea>
                     </div>
-                    <button type="submit" class="btn btn-success btn-sm w-100">Tandai Selesai</button>
+                    <button type="submit" class="btn btn-success btn-sm w-100 py-2">Tandai Selesai</button>
                 </form>
             </div>
         @endcan
 
-        {{-- Panel Aksi Koordinator: Kunci Tiket --}}
         @can('lock', $ticket)
-            <div class="card p-4 mb-4 border-top border-4 border-dark">
+            <div class="bento-card p-4 mb-4" style="border-top: 4px solid #1a1935;">
                 <h3 class="h6 fw-bold mb-2"><i class="bi bi-lock me-1"></i>Kunci Tiket (Arsip)</h3>
                 <p class="small text-muted mb-2">Setelah dikunci, tiket tidak dapat diubah atau dibalas lagi.</p>
                 <form action="{{ route('tickets.lock', $ticket) }}" method="POST">
@@ -264,19 +262,19 @@
                     <div class="mb-3">
                         <input type="text" name="lock_note" class="form-control form-control-sm" placeholder="Catatan penguncian (opsional)">
                     </div>
-                    <button type="submit" class="btn btn-dark btn-sm w-100">Kunci Tiket Sekarang</button>
+                    <button type="submit" class="btn-ink w-100 justify-content-center">Kunci Tiket Sekarang</button>
                 </form>
             </div>
         @endcan
 
-        {{-- Riwayat Aktivitas (Audit Trail) --}}
-        <div class="card p-4">
-            <h3 class="h6 fw-bold mb-3"><i class="bi bi-clock-history me-1"></i>Riwayat Aktivitas Tiket</h3>
+        {{-- Riwayat Aktivitas --}}
+        <div class="bento-card p-4">
+            <h3 class="h6 fw-bold mb-3"><i class="bi bi-clock-history me-1" style="color: var(--accent);"></i>Riwayat Aktivitas Tiket</h3>
             @forelse($ticket->logs as $log)
                 <div class="timeline-item small">
-                    <div class="fw-semibold text-uppercase text-primary" style="font-size: 0.72rem;">{{ str_replace('_', ' ', $log->action) }}</div>
+                    <div class="fw-bold text-uppercase" style="font-size: 0.7rem; color: var(--accent);">{{ str_replace('_', ' ', $log->action) }}</div>
                     <div>{{ $log->note }}</div>
-                    <div class="text-muted" style="font-size: 0.75rem;">
+                    <div class="text-muted" style="font-size: 0.74rem;">
                         {{ $log->actor?->name ?? 'Sistem Otomatis' }} • {{ $log->created_at?->format('d/m/Y H:i') }}
                     </div>
                 </div>

@@ -3,62 +3,62 @@
 @section('title', 'Kategori Layanan')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>
-        <h1 class="h3 fw-bold mb-1">Kategori Layanan</h1>
-        <p class="text-muted small mb-0">Kelola kategori layanan dan target referensi SLA oleh Koordinator.</p>
+        <h1 class="h3 fw-bold mb-1" style="letter-spacing: -0.4px;">Kategori Layanan</h1>
+        <p class="text-muted small mb-0">Kelola kategori layanan dan referensi SLA default oleh Koordinator.</p>
     </div>
-    <a href="{{ route('categories.create') }}" class="btn btn-primary">
-        <i class="bi bi-plus-lg me-1"></i>Tambah Kategori
+    <a href="{{ route('categories.create') }}" class="btn-ink">
+        <i class="bi bi-plus-lg"></i> Tambah Kategori
     </a>
 </div>
 
-<div class="card">
+<div class="bento-card overflow-hidden">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
-            <thead class="table-light small">
+            <thead>
                 <tr>
-                    <th>Nama Kategori</th>
+                    <th class="ps-4">Nama Kategori</th>
                     <th>Deskripsi</th>
                     <th>Ref. SLA Default</th>
                     <th>Jumlah Tiket</th>
                     <th>Status</th>
-                    <th class="text-end">Aksi</th>
+                    <th class="text-end pe-4">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($categories as $category)
                     <tr>
-                        <td class="fw-semibold">{{ $category->name }}</td>
+                        <td class="ps-4 fw-bold">{{ $category->name }}</td>
                         <td class="small text-muted">{{ $category->description ?: '-' }}</td>
-                        <td>{{ $category->default_sla_hours }} jam</td>
-                        <td><span class="badge bg-light text-dark border">{{ $category->tickets_count }} tiket</span></td>
+                        <td><span class="pill-soft pill-medium">{{ $category->default_sla_hours }} jam</span></td>
+                        <td><span class="pill-soft pill-open">{{ $category->tickets_count }} tiket</span></td>
                         <td>
                             @if($category->is_active)
-                                <span class="badge bg-success">Aktif</span>
+                                <span class="pill-soft pill-resolved">Aktif</span>
                             @else
-                                <span class="badge bg-secondary">Nonaktif</span>
+                                <span class="pill-soft pill-open">Nonaktif</span>
                             @endif
                         </td>
-                        <td class="text-end text-nowrap">
-                            <a href="{{ route('categories.edit', $category) }}" class="btn btn-sm btn-outline-primary">Ubah</a>
+                        <td class="text-end pe-4 text-nowrap">
+                            <a href="{{ route('categories.edit', $category) }}" class="btn-soft-chip py-1 px-3 me-1">Ubah</a>
                             <form action="{{ route('categories.destroy', $category) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus kategori ini?');">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                                <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-3">Hapus</button>
                             </form>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="text-center text-muted py-4">Belum ada kategori layanan.</td>
+                        <td colspan="6" class="text-center text-muted py-5">Belum ada kategori layanan.</td>
                     </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
     @if($categories->hasPages())
-        <div class="card-footer bg-white">
+        <div class="card-footer px-4 py-3">
             {{ $categories->links() }}
         </div>
     @endif
