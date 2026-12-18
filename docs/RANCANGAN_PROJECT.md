@@ -8,7 +8,7 @@
 
 | Komponen | Keterangan |
 | :--- | :--- |
-| **Judul Aplikasi** | Helpdesk Tiket Layanan |
+| **Judul Aplikasi** | Helpdesk Tiket Layanan (Kelompok 15) |
 | **Tema Panduan** | Bidang **Layanan** — *Helpdesk dengan status dan prioritas tiket* |
 | **Mata Kuliah** | Pemrograman Berbasis Kerangka Kerja (PBKK) |
 | **Program Studi** | Informatika, Fakultas Teknik, Universitas Bengkulu |
@@ -114,21 +114,20 @@ Alur utama sesuai rancangan: **`Lapor → Triase Prioritas → Tanggapi → Sele
 
 ### 4.4 Rancangan Kontribusi Orisinal (Di Luar CRUD Standar)
 
-#### 1. Perhitungan Skor Prioritas Otomatis (Matriks Dampak × Urgensi)
-Untuk menghilangkan triase subjektif, setiap kategori memiliki bobot dasar opsional, dan tiket dihitung dari input **Dampak (1–3)** dan **Urgensi (1–3)**:
-- `Skor = Dampak × Urgensi` (rentang nilai: `1` s.d. `9`) atau formula terbobot `(Dampak × 2) + Urgensi` (rentang `3` s.d. `9`).
-- **Pemetaan Prioritas & Target SLA Default:**
-  - Skor `1–2` → **Low** (SLA: 72 jam)
-  - Skor `3–4` → **Medium** (SLA: 24 jam)
-  - Skor `6` → **High** (SLA: 8 jam)
-  - Skor `9` → **Critical** (SLA: 2 jam)
-- *Catatan:* Apabila saat triase Koordinator menemukan ketidaksesuaian (misal pelapor mengisi Critical untuk masalah ringan), Koordinator dapat melakukan *override* dampak/urgensi dengan wajib mengisi alasan di `ticket_logs`.
+#### 1. Perhitungan Skor Prioritas & SLA Berbasis Kategori (Matriks Dampak × Urgensi × `default_sla_hours`)
+Untuk menghilangkan triase subjektif sekaligus memanfaatkan SLA spesifik tiap kategori layanan, setiap tiket dihitung dari `default_sla_hours` kategori dan matriks **Dampak (1–3) × Urgensi (1–3)**:
+- `Skor = Dampak × Urgensi` (rentang nilai: `1` s.d. `9`).
+- **Pemetaan Prioritas & Faktor Pengali SLA Kategori (minimal 1 jam, dibulatkan ke atas):**
+  - Skor `1–2` → **Low** (`1.50 × default_sla_hours`)
+  - Skor `3–4` → **Medium** (`1.00 × default_sla_hours`)
+  - Skor `6` → **High** (`0.50 × default_sla_hours`)
+  - Skor `9` → **Critical** (`0.25 × default_sla_hours`)
+- *Catatan:* Apabila saat triase Koordinator mengubah kategori atau melakukan *override* dampak/urgensi, sistem otomatis menghitung ulang skor prioritas dan `sla_deadline_at`, lalu mencatat alasannya di `ticket_logs`.
 
-#### 2. Eskalasi Otomatis Melewati Batas SLA (Deterministik & Mudah Diuji)
-Karena project menggunakan *deployment lokal* (tidak wajib server daemon berbayar), mekanisme eskalasi dirancang agar **andal saat dijalankan lokal maupun saat pengujian otomatis**:
-- **Artisan Command:** `php artisan tickets:escalate-sla` (dapat dijadwalkan via Laravel Scheduler setiap menit/jam).
-- **Lazy Check via Middleware/Dashboard Service:** Saat Koordinator atau Petugas membuka daftar tiket / dashboard, `SlaEscalationService::escalateOverdueTickets()` mengecek tiket aktif yang melewati `sla_deadline_at` dan belum `is_escalated`, lalu mengubah `is_escalated = true`, mencatat `escalated_at`, dan menulis entri otomatis ke `ticket_logs`.
-- **Keuntungan:** Mudah didemokan dalam 5 menit (dengan data seeder yang sudah mendekati/melewati batas SLA) dan mudah diuji via `Carbon::setTestNow()` di PHPUnit.
+#### 2. Eskalasi Otomatis Melewati Batas SLA + Promosi Prioritas (Scheduler 5 Menit & Deterministik)
+- **Laravel Scheduler (Tiap 5 Menit):** `Schedule::command('tickets:escalate-sla')->everyFiveMinutes()->withoutOverlapping()` di `routes/console.php` (dijalankan lokal dengan `php artisan schedule:work` atau cron server).
+- **Promosi Prioritas Otomatis:** Saat tiket aktif melewati `sla_deadline_at`, `SlaEscalationService` menandai `is_escalated = true`, mencatat `escalated_at`, **menaikkan `priority_level` satu tingkat** (`Low → Medium → High → Critical`), dan menulis log `escalated` di `ticket_logs`. Tiket `Selesai`/`Terkunci` tidak ikut dieskalasi.
+- **Lazy Check Pengaman:** Dashboard & daftar tiket juga memanggil `SlaEscalationService` agar demo lokal tetap konsisten kapan pun dibuka.
 
 ### 4.5 Rancangan ERD & Skema Basis Data (5 Entitas Berelasi)
 

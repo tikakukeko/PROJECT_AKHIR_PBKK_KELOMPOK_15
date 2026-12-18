@@ -7,6 +7,7 @@ use App\Models\Ticket;
 use App\Models\User;
 use App\Services\TicketWorkflowService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class TicketWorkflowTest extends TestCase
@@ -27,16 +28,18 @@ class TicketWorkflowTest extends TestCase
         ]);
     }
 
-    public function test_pelapor_can_create_ticket_with_auto_priority_and_sla(): void
+    public function test_pelapor_can_create_ticket_with_category_based_sla_and_auto_priority(): void
     {
+        Carbon::setTestNow(Carbon::parse('2026-12-18 08:00:00'));
+
         $pelapor = User::factory()->pelapor()->create();
 
         $response = $this->actingAs($pelapor)->post(route('tickets.store'), [
-            'category_id' => $this->category->id,
+            'category_id' => $this->category->id, // default_sla_hours = 8
             'title' => 'Server KRS tidak merespons',
             'description' => 'Halaman KRS terus loading lebih dari 5 menit untuk seluruh mahasiswa.',
             'impact' => 3,
-            'urgency' => 3,
+            'urgency' => 3, // Critical => 0.25 * 8 jam = 2 jam
         ]);
 
         $ticket = Ticket::firstOrFail();
@@ -45,10 +48,13 @@ class TicketWorkflowTest extends TestCase
         $this->assertSame(9, $ticket->priority_score);
         $this->assertSame(Ticket::PRIORITY_CRITICAL, $ticket->priority_level);
         $this->assertSame(Ticket::STATUS_OPEN, $ticket->status);
+        $this->assertTrue($ticket->sla_deadline_at->equalTo(Carbon::parse('2026-12-18 10:00:00')));
         $this->assertDatabaseHas('ticket_logs', [
             'ticket_id' => $ticket->id,
             'action' => 'created',
         ]);
+
+        Carbon::setTestNow();
     }
 
     public function test_ticket_creation_rejects_invalid_input(): void
@@ -69,9 +75,17 @@ class TicketWorkflowTest extends TestCase
 
     public function test_complete_ticket_lifecycle_from_open_to_locked(): void
     {
+        Carbon::setTestNow(Carbon::parse('2026-12-18 08:00:00'));
+
         $pelapor = User::factory()->pelapor()->create();
         $petugas = User::factory()->petugas()->create();
         $koordinator = User::factory()->koordinator()->create();
+
+        $categoryFast = Category::create([
+            'name' => 'Server Kritis',
+            'default_sla_hours' => 4,
+            'is_active' => true,
+        ]);
 
         // 1. Lapor
         $ticket = app(TicketWorkflowService::class)->createTicket($pelapor, [
@@ -83,10 +97,10 @@ class TicketWorkflowTest extends TestCase
         ]);
         $this->assertSame(Ticket::STATUS_OPEN, $ticket->status);
 
-        // 2. Triase Prioritas (Koordinator)
+        // 2. Triase Prioritas (Koordinator mengganti kategori -> SLA dihitung ulang berbasis kategori baru)
         $this->actingAs($koordinator)
             ->post(route('tickets.triage', $ticket), [
-                'category_id' => $this->category->id,
+                'category_id' => $categoryFast->id, // 4 jam * 0.50 (High) = 2 jam -> 10:00
                 'assignee_id' => $petugas->id,
                 'impact' => 2,
                 'urgency' => 3,
@@ -97,6 +111,12 @@ class TicketWorkflowTest extends TestCase
         $ticket->refresh();
         $this->assertSame(Ticket::STATUS_TRIAGED, $ticket->status);
         $this->assertSame($petugas->id, $ticket->assignee_id);
+        $this->assertTrue($ticket->sla_deadline_at->equalTo(Carbon::parse('2026-12-18 10:00:00')));
+
+        // Pelapor tidak boleh lagi mengedit tiket setelah status Triase
+        $this->actingAs($pelapor)
+            ->get(route('tickets.edit', $ticket))
+            ->assertForbidden();
 
         // 3. Tanggapi (Petugas mengirim tanggapan -> otomatis in_progress)
         $this->actingAs($petugas)
@@ -131,12 +151,20 @@ class TicketWorkflowTest extends TestCase
         $this->assertSame(Ticket::STATUS_LOCKED, $ticket->status);
         $this->assertNotNull($ticket->locked_at);
 
-        // 6. Kasus batas: Tiket terkunci menolak tanggapan baru di sisi server (403)
-        $this->actingAs($petugas)
+        // 6. Kasus batas: Tiket terkunci menolak tanggapan baru dari Pelapor maupun Petugas (403)
+        $this->actingAs($pelapor)
             ->post(route('tickets.responses.store', $ticket), [
-                'message' => 'Mencoba membalas tiket yang sudah dikunci.',
+                'message' => 'Pelapor mencoba membalas tiket terkunci.',
             ])
             ->assertForbidden();
+
+        $this->actingAs($petugas)
+            ->post(route('tickets.responses.store', $ticket), [
+                'message' => 'Petugas mencoba membalas tiket terkunci.',
+            ])
+            ->assertForbidden();
+
+        Carbon::setTestNow();
     }
 
     public function test_petugas_cannot_triage_or_lock_ticket(): void

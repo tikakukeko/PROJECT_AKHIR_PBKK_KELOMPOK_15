@@ -716,7 +716,7 @@
                 <a href="{{ route('dashboard') }}" class="topbar-tab {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                     <i class="bi bi-grid"></i> Dashboard
                 </a>
-                <a href="{{ route('tickets.index') }}" class="topbar-tab {{ request()->routeIs('tickets.*') ? 'active' : '' }}">
+                <a href="{{ route('tickets.index') }}" class="topbar-tab {{ request()->routeIs('tickets.index', 'tickets.show', 'tickets.edit') ? 'active' : '' }}">
                     <i class="bi bi-diagram-3"></i> Alur Tiket
                 </a>
                 @if(auth()->user()->isKoordinator())

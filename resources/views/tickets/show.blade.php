@@ -100,6 +100,7 @@
                     <div class="fw-bold {{ $ticket->isActive() && $ticket->isSlaBreached() ? 'text-danger' : '' }}">
                         {{ $ticket->sla_deadline_at->format('d/m/Y H:i') }}
                     </div>
+                    <div class="text-muted" style="font-size: 0.72rem;">Ref. kategori: {{ $ticket->category->default_sla_hours }} jam</div>
                 </div>
                 <div class="col-sm-4">
                     <div class="text-muted">Dampak × Urgensi</div>

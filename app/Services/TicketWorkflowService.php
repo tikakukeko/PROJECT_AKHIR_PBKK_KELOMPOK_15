@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Category;
 use App\Models\Ticket;
 use App\Models\TicketLog;
 use App\Models\TicketResponse;
@@ -18,15 +19,18 @@ class TicketWorkflowService
     public function createTicket(User $reporter, array $data): Ticket
     {
         return DB::transaction(function () use ($reporter, $data): Ticket {
+            $category = Category::findOrFail($data['category_id']);
             $calculated = $this->priorityCalculator->calculate(
                 (int) $data['impact'],
-                (int) $data['urgency']
+                (int) $data['urgency'],
+                now(),
+                $category->default_sla_hours
             );
 
             $ticket = Ticket::create([
                 'ticket_code' => $this->generateTicketCode(),
                 'reporter_id' => $reporter->id,
-                'category_id' => $data['category_id'],
+                'category_id' => $category->id,
                 'title' => $data['title'],
                 'description' => $data['description'],
                 'impact' => (int) $data['impact'],
@@ -45,9 +49,12 @@ class TicketWorkflowService
                 'old_value' => null,
                 'new_value' => Ticket::STATUS_OPEN,
                 'note' => sprintf(
-                    'Tiket dibuat dengan skor prioritas %d (%s), batas SLA %s.',
-                    $calculated['score'],
+                    'Tiket dibuat (%s, ref. SLA %d jam). Prioritas %s (skor %d) → target SLA %d jam (%s).',
+                    $category->name,
+                    $calculated['base_sla_hours'],
                     strtoupper($calculated['level']),
+                    $calculated['score'],
+                    $calculated['sla_hours'],
                     $calculated['sla_deadline_at']->format('d/m/Y H:i')
                 ),
                 'created_at' => now(),
@@ -64,14 +71,16 @@ class TicketWorkflowService
         }
 
         return DB::transaction(function () use ($ticket, $actor, $data): Ticket {
+            $category = Category::findOrFail($data['category_id']);
             $calculated = $this->priorityCalculator->calculate(
                 (int) $data['impact'],
                 (int) $data['urgency'],
-                $ticket->created_at
+                $ticket->created_at,
+                $category->default_sla_hours
             );
 
             $ticket->update([
-                'category_id' => $data['category_id'],
+                'category_id' => $category->id,
                 'title' => $data['title'],
                 'description' => $data['description'],
                 'impact' => (int) $data['impact'],
@@ -88,9 +97,11 @@ class TicketWorkflowService
                 'old_value' => null,
                 'new_value' => $calculated['level'],
                 'note' => sprintf(
-                    'Pelapor memperbarui isi tiket. Skor prioritas: %d (%s).',
+                    'Pelapor memperbarui isi tiket (%s). Prioritas: %s (skor %d), SLA %d jam.',
+                    $category->name,
+                    strtoupper($calculated['level']),
                     $calculated['score'],
-                    strtoupper($calculated['level'])
+                    $calculated['sla_hours']
                 ),
                 'created_at' => now(),
             ]);
@@ -109,15 +120,17 @@ class TicketWorkflowService
             $oldStatus = $ticket->status;
             $impact = (int) ($data['impact'] ?? $ticket->impact);
             $urgency = (int) ($data['urgency'] ?? $ticket->urgency);
+            $category = Category::findOrFail($data['category_id'] ?? $ticket->category_id);
 
             $calculated = $this->priorityCalculator->calculate(
                 $impact,
                 $urgency,
-                $ticket->created_at
+                $ticket->created_at,
+                $category->default_sla_hours
             );
 
             $ticket->update([
-                'category_id' => $data['category_id'] ?? $ticket->category_id,
+                'category_id' => $category->id,
                 'assignee_id' => $data['assignee_id'],
                 'impact' => $impact,
                 'urgency' => $urgency,
@@ -127,6 +140,7 @@ class TicketWorkflowService
                 'status' => Ticket::STATUS_TRIAGED,
             ]);
 
+            $ticket->load('assignee');
             $assigneeName = $ticket->assignee?->name ?? 'Petugas';
             $note = trim((string) ($data['triage_note'] ?? ''));
 
@@ -137,10 +151,12 @@ class TicketWorkflowService
                 'old_value' => $oldStatus,
                 'new_value' => Ticket::STATUS_TRIAGED,
                 'note' => sprintf(
-                    'Triase selesai. Ditugaskan ke %s. Prioritas: %s (skor %d).%s',
+                    'Triase selesai. Ditugaskan ke %s. Prioritas: %s (skor %d, SLA %d jam berbasis kategori %s).%s',
                     $assigneeName,
                     strtoupper($calculated['level']),
                     $calculated['score'],
+                    $calculated['sla_hours'],
+                    $category->name,
                     $note !== '' ? ' Catatan: '.$note : ''
                 ),
                 'created_at' => now(),
